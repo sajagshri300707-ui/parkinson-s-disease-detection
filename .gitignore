@@ -1,0 +1,36 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.egg-info/
+.env
+.venv
+venv/
+
+# Model files (regenerate by running train scripts)
+*.pkl
+
+# Datasets (download separately)
+*.csv
+*.zip
+
+# Test audio files
+test_*.wav
+test_*.mp3
+
+# Debug/scratch scripts
+debug*.py
+final_test.py
+apply_prior_correction.py
+feature_extractor.py
+feature_medians.json
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Kiro/IDE
+.kiro/
+
+# Jupyter checkpoints
+.ipynb_checkpoints/
