@@ -4,6 +4,7 @@ import { analyseDrawing, analyseTablet } from '../api/client'
 import UploadZone from '../components/UploadZone'
 import Spinner from '../components/Spinner'
 import Gauge from '../components/Gauge'
+import FeedbackBanner from '../components/FeedbackBanner'
 import {
   AreaChart, Area, LineChart, Line, BarChart, Bar, Cell,
   XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid,
@@ -233,6 +234,8 @@ export default function DrawingAnalysis() {
                 <p className="font-semibold text-slate-400 mb-1">How HOG analysis works</p>
                 <p>Histogram of Oriented Gradients (HOG) captures the micro-tremor signature in the pen strokes. Parkinson's patients exhibit irregular spacing and frequency variation. The model was trained on {activeTab==='spiral'?72:72} real patient {activeTab} drawings.</p>
               </div>
+              
+              <FeedbackBanner sampleId={r.sample_id} />
             </div>
           )}
 

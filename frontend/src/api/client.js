@@ -20,3 +20,7 @@ export const analyseTablet  = (file)     => {
 }
 
 export const fusedReport    = (scores)   => api.post('/report/fused', scores)
+
+export const submitFeedback = (sample_id, user_label) => {
+  return api.post('/analyse/feedback', { sample_id, user_label })
+}
