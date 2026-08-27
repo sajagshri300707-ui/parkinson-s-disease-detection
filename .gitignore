@@ -7,18 +7,18 @@ __pycache__/
 .venv
 venv/
 
-# Model files (regenerate by running train scripts)
+# Trained model files (regenerate by running train scripts)
 *.pkl
 
-# Datasets (download separately)
+# Datasets (download separately — see README)
 *.csv
 *.zip
 
-# Test audio files
+# Test audio files (synthetic, not needed)
 test_*.wav
 test_*.mp3
 
-# Debug/scratch scripts
+# Debug / diagnostic scripts (not needed by collaborators)
 debug*.py
 final_test.py
 apply_prior_correction.py
@@ -29,7 +29,7 @@ feature_medians.json
 .DS_Store
 Thumbs.db
 
-# Kiro/IDE
+# Kiro / IDE
 .kiro/
 
 # Jupyter checkpoints
