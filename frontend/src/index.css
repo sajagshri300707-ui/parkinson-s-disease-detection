@@ -1,0 +1,199 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ─── Reset ─────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+/* ─── Root ──────────────────────────────────────────── */
+:root {
+  --bg-base:    #06060f;
+  --bg-card:    rgba(255,255,255,0.025);
+  --bg-hover:   rgba(255,255,255,0.04);
+  --border:     rgba(255,255,255,0.07);
+  --border-bright: rgba(255,255,255,0.12);
+  --teal:       #00d4aa;
+  --teal-dim:   rgba(0,212,170,0.15);
+  --violet:     #7c3aed;
+  --violet-dim: rgba(124,58,237,0.12);
+  --rose:       #f43f5e;
+  --amber:      #f59e0b;
+  --text:       #e2e8f0;
+  --text-muted: #64748b;
+  --text-dim:   #334155;
+  --radius-sm:  10px;
+  --radius:     16px;
+  --radius-lg:  24px;
+  --shadow-card: 0 4px 32px rgba(0,0,0,0.4);
+}
+
+/* ─── Body ──────────────────────────────────────────── */
+body {
+  font-family: 'Inter', sans-serif;
+  background: var(--bg-base);
+  background-image:
+    radial-gradient(ellipse at 0% 0%,   rgba(139,92,246,0.12) 0%, transparent 50%),
+    radial-gradient(ellipse at 100% 0%,  rgba(56,189,248,0.08) 0%, transparent 40%),
+    radial-gradient(ellipse at 100% 100%,rgba(244,63,94,0.07)  0%, transparent 40%);
+  background-attachment: fixed;
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ─── Typography ────────────────────────────────────── */
+.font-display { font-family: 'Space Grotesk', sans-serif; }
+
+/* ─── Scrollbar ─────────────────────────────────────── */
+::-webkit-scrollbar       { width: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.08); border-radius: 10px; }
+
+/* ─── Audio element ─────────────────────────────────── */
+audio {
+  width: 100%;
+  filter: invert(1) hue-rotate(180deg) saturate(0.3) brightness(0.85);
+  border-radius: 8px;
+}
+
+/* ─── Keyframes ─────────────────────────────────────── */
+@keyframes fadeUp    { from{opacity:0;transform:translateY(24px)} to{opacity:1;transform:translateY(0)} }
+@keyframes fadeIn    { from{opacity:0} to{opacity:1} }
+@keyframes blink     { 0%,100%{opacity:1} 50%{opacity:0.25} }
+@keyframes spin      { to{transform:rotate(360deg)} }
+@keyframes float     { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-8px)} }
+@keyframes ping      { 75%,100%{transform:scale(2.2);opacity:0} }
+@keyframes shimmer   { 0%{background-position:0% 50%} 100%{background-position:200% 50%} }
+@keyframes pulse-glow {
+  0%,100% { box-shadow: 0 0 0 0 rgba(0,212,170,0.3); }
+  50%     { box-shadow: 0 0 0 8px rgba(0,212,170,0); }
+}
+@keyframes gradient-x {
+  0%,100% { background-position: 0% 50%; }
+  50%     { background-position: 100% 50%; }
+}
+@keyframes count-up {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes ring-fill {
+  from { stroke-dashoffset: 565; }
+}
+@keyframes scan-line {
+  0%   { transform: translateY(-100%); }
+  100% { transform: translateY(300%); }
+}
+
+/* ─── Utility animations ────────────────────────────── */
+.animate-fade-up   { animation: fadeUp 0.5s cubic-bezier(0.16,1,0.3,1) both; }
+.animate-fade-in   { animation: fadeIn 0.4s ease both; }
+.animate-blink     { animation: blink 2s ease-in-out infinite; }
+.animate-spin      { animation: spin 0.9s linear infinite; }
+.animate-float     { animation: float 3.5s ease-in-out infinite; }
+.animate-ping      { animation: ping 1.2s cubic-bezier(0,0,0.2,1) infinite; }
+.animate-pulse-glow{ animation: pulse-glow 2s ease-in-out infinite; }
+
+/* ─── Glass card ─────────────────────────────────────── */
+.glass {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-card);
+}
+.glass-hover {
+  transition: background 0.2s, border-color 0.2s, transform 0.2s;
+}
+.glass-hover:hover {
+  background: var(--bg-hover);
+  border-color: var(--border-bright);
+  transform: translateY(-1px);
+}
+
+/* ─── Gradient text ──────────────────────────────────── */
+.gradient-text-teal {
+  background: linear-gradient(135deg, var(--teal), #00ffcc);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.gradient-text-white {
+  background: linear-gradient(135deg, #ffffff, #94a3b8);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* ─── Risk color utilities ───────────────────────────── */
+.risk-high     { color: var(--rose); }
+.risk-moderate { color: var(--amber); }
+.risk-low      { color: var(--teal); }
+
+/* ─── Spectrogram canvas ─────────────────────────────── */
+.spectrogram-canvas {
+  width: 100%;
+  height: 140px;
+  border-radius: var(--radius-sm);
+  image-rendering: pixelated;
+}
+
+/* ─── Metric chip ────────────────────────────────────── */
+.metric-chip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 14px 10px;
+  border-radius: var(--radius-sm);
+  text-align: center;
+  transition: transform 0.2s;
+}
+.metric-chip:hover { transform: translateY(-2px); }
+
+/* ─── Progress bar animated ──────────────────────────── */
+.progress-bar {
+  height: 6px;
+  border-radius: 99px;
+  background: rgba(255,255,255,0.06);
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  border-radius: 99px;
+  transition: width 1s cubic-bezier(0.16,1,0.3,1);
+}
+
+/* ─── Upload zone ────────────────────────────────────── */
+.upload-zone {
+  border: 2px dashed rgba(255,255,255,0.08);
+  border-radius: var(--radius-lg);
+  padding: 56px 32px;
+  cursor: pointer;
+  transition: all 0.3s;
+  background: rgba(255,255,255,0.015);
+  position: relative;
+  overflow: hidden;
+}
+.upload-zone:hover,
+.upload-zone.drag-over {
+  border-color: rgba(0,212,170,0.5);
+  background: rgba(0,212,170,0.04);
+}
+
+/* ─── Recharts overrides ─────────────────────────────── */
+.recharts-tooltip-wrapper .recharts-default-tooltip {
+  background: #0a0a14 !important;
+  border: 1px solid rgba(255,255,255,0.08) !important;
+  border-radius: 12px !important;
+  font-size: 11px !important;
+  color: #e2e8f0 !important;
+}
+.recharts-surface { overflow: visible; }
+
+/* ─── Stagger animation delays ───────────────────────── */
+.delay-100 { animation-delay: 0.1s; }
+.delay-200 { animation-delay: 0.2s; }
+.delay-300 { animation-delay: 0.3s; }
+.delay-400 { animation-delay: 0.4s; }
+.delay-500 { animation-delay: 0.5s; }

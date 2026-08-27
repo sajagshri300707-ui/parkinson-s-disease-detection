@@ -1,0 +1,58 @@
+import { BrowserRouter, Routes, Route } from 'react-router-dom'
+import { ResultsProvider } from './context/ResultsContext'
+import Navbar from './components/Navbar'
+import Hero from './components/Hero'
+import VoiceAnalysis from './pages/VoiceAnalysis'
+import DrawingAnalysis from './pages/DrawingAnalysis'
+import DiagnosticReport from './pages/DiagnosticReport'
+
+export default function App() {
+  return (
+    <BrowserRouter>
+      <ResultsProvider>
+        {/* ── Ambient background orbs ── */}
+        <div className="fixed inset-0 pointer-events-none z-0" aria-hidden="true">
+          <div style={{ position:'absolute', width:900, height:900, borderRadius:'50%', filter:'blur(140px)', background:'radial-gradient(circle, rgba(0,212,170,0.07), transparent 70%)', top:-350, left:-350 }} />
+          <div style={{ position:'absolute', width:700, height:700, borderRadius:'50%', filter:'blur(140px)', background:'radial-gradient(circle, rgba(124,58,237,0.09), transparent 70%)', top:200, right:-300 }} />
+          <div style={{ position:'absolute', width:600, height:600, borderRadius:'50%', filter:'blur(120px)', background:'radial-gradient(circle, rgba(244,63,94,0.06), transparent 70%)', bottom:-200, left:'35%' }} />
+        </div>
+
+        {/* ── Main layout ── */}
+        <div className="relative z-10 min-h-screen">
+          <Navbar />
+
+          {/* pt-16 clears fixed 64px navbar */}
+          <div className="pt-16">
+            <Hero />
+
+            {/* ── Divider ── */}
+            <div className="max-w-7xl mx-auto px-8">
+              <div className="h-px mb-8" style={{ background:'linear-gradient(90deg, transparent, rgba(255,255,255,0.08), transparent)' }} />
+            </div>
+
+            {/* ── Page content ── */}
+            <div className="max-w-7xl mx-auto px-8">
+              <Routes>
+                <Route path="/"        element={<VoiceAnalysis />} />
+                <Route path="/drawing" element={<DrawingAnalysis />} />
+                <Route path="/report"  element={<DiagnosticReport />} />
+              </Routes>
+            </div>
+          </div>
+
+          {/* ── Footer ── */}
+          <footer className="mt-8 border-t py-6 text-center"
+            style={{ borderColor:'rgba(255,255,255,0.05)' }}>
+            <p className="text-xs text-slate-700 mb-1">
+              ⚠️ NeuroScan AI is intended for <strong className="text-slate-600">research and educational purposes only</strong>. 
+              It does not constitute a medical diagnosis.
+            </p>
+            <p className="text-xs text-slate-800">
+              NeuroScan AI &nbsp;·&nbsp; Multi-Modal Parkinson's Detection &nbsp;·&nbsp; Research Use Only
+            </p>
+          </footer>
+        </div>
+      </ResultsProvider>
+    </BrowserRouter>
+  )
+}
