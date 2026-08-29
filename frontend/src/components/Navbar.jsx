@@ -24,7 +24,7 @@ export default function Navbar() {
 
   return (
     <nav className="fixed top-0 left-0 right-0 z-50 h-16"
-      style={{ background:'rgba(2,2,7,0.85)', backdropFilter:'blur(28px)', borderBottom:'1px solid rgba(255,255,255,0.06)' }}>
+      style={{ background:'rgba(2,2,7,0.85)', backdropFilter:'blur(28px)', borderBottom:'1px solid rgba(255,255,255,0.15)' }}>
       <div className="max-w-7xl mx-auto h-full px-6 flex items-center justify-between">
 
         {/* Brand */}
@@ -34,18 +34,18 @@ export default function Navbar() {
             🧬
           </div>
           <div>
-            <span className="font-display font-bold text-white text-[15px] tracking-tight">NeuroScan <span style={{ color:'#00d4aa' }}>AI</span></span>
+            <span className="font-display font-bold text-slate-900 text-[15px] tracking-tight">NeuroScan <span style={{ color:'#00d4aa' }}>AI</span></span>
           </div>
         </div>
 
         {/* Nav tabs */}
         <div className="flex items-center gap-1 p-1 rounded-2xl"
-          style={{ background:'rgba(255,255,255,0.03)', border:'1px solid rgba(255,255,255,0.07)' }}>
+          style={{ background:'rgba(255,255,255,0.15)', border:'1px solid rgba(255,255,255,0.15)' }}>
           {TABS.map(({ to, icon, label }) => (
             <NavLink key={to} to={to} end={to==='/'}
               className={({ isActive }) =>
                 `flex items-center gap-2 px-5 py-2 rounded-xl text-sm font-medium transition-all duration-200 ${
-                  isActive ? 'text-white' : 'text-slate-500 hover:text-slate-300'
+                  isActive ? 'text-slate-900' : 'text-slate-600 hover:text-slate-700'
                 }`
               }
               style={({ isActive }) => isActive ? {
@@ -64,7 +64,7 @@ export default function Navbar() {
             <span className={`relative inline-flex rounded-full h-2 w-2 ${ready?'bg-emerald-400':'bg-slate-600'}`} />
           </span>
           {ready ? (
-            <span className="text-slate-500">
+            <span className="text-slate-600">
               {modelCount}/3 models <span className="text-teal-600">online</span>
             </span>
           ) : (

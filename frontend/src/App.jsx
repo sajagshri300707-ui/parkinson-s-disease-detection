@@ -1,10 +1,31 @@
-import { BrowserRouter, Routes, Route } from 'react-router-dom'
+import { BrowserRouter, Routes, Route, Outlet } from 'react-router-dom'
 import { ResultsProvider } from './context/ResultsContext'
 import Navbar from './components/Navbar'
 import Hero from './components/Hero'
+import Landing from './pages/Landing'
 import VoiceAnalysis from './pages/VoiceAnalysis'
 import DrawingAnalysis from './pages/DrawingAnalysis'
 import DiagnosticReport from './pages/DiagnosticReport'
+
+// Layout component for the main dashboard
+function DashboardLayout() {
+  return (
+    <>
+      <Navbar />
+      <div className="pt-16">
+        <Hero />
+        {/* ── Divider ── */}
+        <div className="max-w-7xl mx-auto px-8">
+          <div className="h-px mb-8" style={{ background:'linear-gradient(90deg, transparent, rgba(255,255,255,0.15), transparent)' }} />
+        </div>
+        {/* ── Page content ── */}
+        <div className="max-w-7xl mx-auto px-8">
+          <Outlet />
+        </div>
+      </div>
+    </>
+  )
+}
 
 export default function App() {
   return (
@@ -18,31 +39,21 @@ export default function App() {
         </div>
 
         {/* ── Main layout ── */}
-        <div className="relative z-10 min-h-screen">
-          <Navbar />
+        <div className="relative z-10 min-h-screen flex flex-col">
+          <Routes>
+            <Route path="/" element={<Landing />} />
+            
+            <Route path="/analyze" element={<DashboardLayout />}>
+              <Route index element={<VoiceAnalysis />} />
+              <Route path="drawing" element={<DrawingAnalysis />} />
+              <Route path="report" element={<DiagnosticReport />} />
+            </Route>
+          </Routes>
 
-          {/* pt-16 clears fixed 64px navbar */}
-          <div className="pt-16">
-            <Hero />
-
-            {/* ── Divider ── */}
-            <div className="max-w-7xl mx-auto px-8">
-              <div className="h-px mb-8" style={{ background:'linear-gradient(90deg, transparent, rgba(255,255,255,0.08), transparent)' }} />
-            </div>
-
-            {/* ── Page content ── */}
-            <div className="max-w-7xl mx-auto px-8">
-              <Routes>
-                <Route path="/"        element={<VoiceAnalysis />} />
-                <Route path="/drawing" element={<DrawingAnalysis />} />
-                <Route path="/report"  element={<DiagnosticReport />} />
-              </Routes>
-            </div>
-          </div>
 
           {/* ── Footer ── */}
           <footer className="mt-8 border-t py-6 text-center"
-            style={{ borderColor:'rgba(255,255,255,0.05)' }}>
+            style={{ borderColor:'rgba(255,255,255,0.15)' }}>
             <p className="text-xs text-slate-700 mb-1">
               ⚠️ NeuroScan AI is intended for <strong className="text-slate-600">research and educational purposes only</strong>. 
               It does not constitute a medical diagnosis.

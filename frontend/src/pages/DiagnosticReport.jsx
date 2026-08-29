@@ -85,8 +85,8 @@ export default function DiagnosticReport() {
         <div className="w-11 h-11 rounded-2xl flex items-center justify-center text-xl"
           style={{ background:'rgba(0,212,170,0.1)', border:'1px solid rgba(0,212,170,0.2)' }}>📊</div>
         <div>
-          <h2 className="text-xl font-bold text-white font-display">Diagnostic Report</h2>
-          <p className="text-sm text-slate-500">Weighted fusion of all analysed modalities · AUC-weighted ensemble</p>
+          <h2 className="text-xl font-bold text-slate-900 font-display">Diagnostic Report</h2>
+          <p className="text-sm text-slate-600">Weighted fusion of all analysed modalities · AUC-weighted ensemble</p>
         </div>
       </div>
 
@@ -100,8 +100,8 @@ export default function DiagnosticReport() {
           return (
             <div key={key} className="rounded-2xl p-4 transition-all"
               style={{
-                background: done ? `rgba(${pct>=65?'244,63,94':pct>=45?'245,158,11':'0,212,170'},0.05)` : 'rgba(255,255,255,0.02)',
-                border: `1px solid ${done ? col+'40' : 'rgba(255,255,255,0.06)'}`,
+                background: done ? `rgba(${pct>=65?'244,63,94':pct>=45?'245,158,11':'0,212,170'},0.05)` : 'rgba(255,255,255,0.15)',
+                border: `1px solid ${done ? col+'40' : 'rgba(255,255,255,0.15)'}`,
                 opacity: done ? 1 : 0.45,
               }}>
               <div className="flex items-center justify-between mb-2.5">
@@ -111,12 +111,12 @@ export default function DiagnosticReport() {
                   : <span className="text-xs text-slate-600 px-2 py-0.5 rounded-full border border-white/5">Pending</span>
                 }
               </div>
-              <div className="text-sm font-semibold text-white font-display">{label}</div>
+              <div className="text-sm font-semibold text-slate-900 font-display">{label}</div>
               <div className="text-[10px] text-slate-600 mt-0.5 mb-2">{desc}</div>
               {done ? (
                 <>
                   <div className="flex justify-between text-xs mb-1">
-                    <span className="text-slate-500">Risk</span>
+                    <span className="text-slate-600">Risk</span>
                     <span className="font-bold" style={{ color:col }}>{pct}%</span>
                   </div>
                   <div className="progress-bar">
@@ -133,10 +133,10 @@ export default function DiagnosticReport() {
 
       {!hasAny && (
         <div className="rounded-3xl p-16 text-center"
-          style={{ background:'rgba(255,255,255,0.02)', border:'2px dashed rgba(255,255,255,0.06)' }}>
+          style={{ background:'rgba(255,255,255,0.15)', border:'2px dashed rgba(255,255,255,0.15)' }}>
           <div className="text-5xl mb-4 animate-float inline-block">📊</div>
-          <div className="text-xl font-semibold text-white font-display mb-2">No results yet</div>
-          <div className="text-sm text-slate-500">Complete Voice or Drawing analysis first, then come back here.</div>
+          <div className="text-xl font-semibold text-slate-900 font-display mb-2">No results yet</div>
+          <div className="text-sm text-slate-600">Complete Voice or Drawing analysis first, then come back here.</div>
         </div>
       )}
 
@@ -173,10 +173,10 @@ export default function DiagnosticReport() {
             <div className="relative">
               <div className="text-5xl mb-4">{lCfg.icon}</div>
               <h3 className="text-3xl font-bold font-display mb-2" style={{ color:lCfg.color }}>{lCfg.text}</h3>
-              <p className="text-slate-400 text-sm mb-2">
+              <p className="text-slate-600 text-sm mb-2">
                 Based on {r.n_modalities} modalit{r.n_modalities===1?'y':'ies'}
               </p>
-              <p className="text-slate-500 text-xs mb-8 max-w-lg mx-auto">
+              <p className="text-slate-600 text-xs mb-8 max-w-lg mx-auto">
                 {AGREEMENT_TEXT[r.agreement] ?? r.agreement.replace(/_/g,' ')}
               </p>
               <div className="flex justify-center">
@@ -185,7 +185,7 @@ export default function DiagnosticReport() {
               {/* Fused score bar */}
               <div className="max-w-xs mx-auto mt-5">
                 <div className="flex justify-between text-xs mb-1.5">
-                  <span className="text-slate-500">Combined risk</span>
+                  <span className="text-slate-600">Combined risk</span>
                   <span style={{ color:lCfg.color }}>{fusedPct}%</span>
                 </div>
                 <div className="progress-bar">
@@ -198,17 +198,17 @@ export default function DiagnosticReport() {
           {/* ── Row 2: Breakdown bar + Radar ── */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
             {/* Bar breakdown */}
-            <div className="rounded-2xl p-6" style={{ background:'rgba(255,255,255,0.02)', border:'1px solid rgba(255,255,255,0.07)' }}>
-              <h3 className="text-sm font-semibold text-white font-display mb-5">📊 Modality Risk Breakdown</h3>
+            <div className="rounded-2xl p-6" style={{ background:'rgba(255,255,255,0.15)', border:'1px solid rgba(255,255,255,0.15)' }}>
+              <h3 className="text-sm font-semibold text-slate-900 font-display mb-5">📊 Modality Risk Breakdown</h3>
               <ResponsiveContainer width="100%" height={210}>
                 <BarChart data={barData} margin={{ top:5, right:10, bottom:30, left:-10 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.04)" vertical={false} />
+                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.15)" vertical={false} />
                   <XAxis dataKey="name" tick={{ fill:'#64748b', fontSize:9 }} axisLine={false} tickLine={false}
                     angle={-15} textAnchor="end" interval={0} />
                   <YAxis domain={[0,100]} tick={{ fill:'#475569', fontSize:9 }} axisLine={false} tickLine={false}
                     tickFormatter={v=>`${v}%`} />
                   <Tooltip formatter={(v)=>`${v}%`}
-                    contentStyle={{ background:'#0a0a14', border:'1px solid rgba(255,255,255,0.08)', borderRadius:10, fontSize:10, color:'#e2e8f0' }} />
+                    contentStyle={{ background:'#0a0a14', border:'1px solid rgba(255,255,255,0.15)', borderRadius:10, fontSize:10, color:'#e2e8f0' }} />
                   <Bar dataKey="value" radius={[6,6,0,0]} maxBarSize={50}>
                     {barData.map((e,i) => <Cell key={i} fill={e.color} fillOpacity={0.85} />)}
                   </Bar>
@@ -224,7 +224,7 @@ export default function DiagnosticReport() {
                   return (
                     <div key={k}>
                       <div className="flex justify-between text-sm mb-1.5">
-                        <span className="text-slate-300 flex items-center gap-2 text-xs">
+                        <span className="text-slate-700 flex items-center gap-2 text-xs">
                           {META[k]?.icon} {META[k]?.label}
                           <span className="text-slate-700">· {Math.round(w*100)}% weight</span>
                         </span>
@@ -241,26 +241,26 @@ export default function DiagnosticReport() {
 
             {/* Radar */}
             {radarData.length >= 2 ? (
-              <div className="rounded-2xl p-6" style={{ background:'rgba(255,255,255,0.02)', border:'1px solid rgba(255,255,255,0.07)' }}>
-                <h3 className="text-sm font-semibold text-white font-display mb-4">🕸️ Modality Risk Radar</h3>
+              <div className="rounded-2xl p-6" style={{ background:'rgba(255,255,255,0.15)', border:'1px solid rgba(255,255,255,0.15)' }}>
+                <h3 className="text-sm font-semibold text-slate-900 font-display mb-4">🕸️ Modality Risk Radar</h3>
                 <ResponsiveContainer width="100%" height={240}>
                   <RadarChart data={radarData} margin={{ top:10, right:30, bottom:10, left:30 }}>
-                    <PolarGrid stroke="rgba(255,255,255,0.06)" />
+                    <PolarGrid stroke="rgba(255,255,255,0.15)" />
                     <PolarAngleAxis dataKey="subject" tick={{ fill:'#475569', fontSize:9, fontFamily:'Inter' }} />
                     <PolarRadiusAxis domain={[0,100]} tick={{ fill:'#334155', fontSize:8 }} axisLine={false} />
                     <Radar dataKey="risk" stroke={lCfg.color} fill={lCfg.color} fillOpacity={0.12} strokeWidth={2}
                       dot={{ fill:lCfg.color, r:4 }} />
                     <Tooltip formatter={v=>`${v}%`}
-                      contentStyle={{ background:'#0a0a14', border:'1px solid rgba(255,255,255,0.08)', borderRadius:10, fontSize:10, color:'#e2e8f0' }} />
+                      contentStyle={{ background:'#0a0a14', border:'1px solid rgba(255,255,255,0.15)', borderRadius:10, fontSize:10, color:'#e2e8f0' }} />
                   </RadarChart>
                 </ResponsiveContainer>
               </div>
             ) : (
               <div className="rounded-2xl p-6 flex items-center justify-center text-center"
-                style={{ background:'rgba(255,255,255,0.02)', border:'1px solid rgba(255,255,255,0.07)' }}>
+                style={{ background:'rgba(255,255,255,0.15)', border:'1px solid rgba(255,255,255,0.15)' }}>
                 <div>
                   <div className="text-3xl mb-3">🕸️</div>
-                  <div className="text-sm text-slate-500">Radar requires 2+ modalities</div>
+                  <div className="text-sm text-slate-600">Radar requires 2+ modalities</div>
                 </div>
               </div>
             )}
@@ -270,8 +270,8 @@ export default function DiagnosticReport() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
             {/* Weight distribution donut */}
             {weightData.length > 0 && (
-              <div className="rounded-2xl p-6" style={{ background:'rgba(255,255,255,0.02)', border:'1px solid rgba(255,255,255,0.07)' }}>
-                <h3 className="text-sm font-semibold text-white font-display mb-4">⚖️ Modality Weight Distribution</h3>
+              <div className="rounded-2xl p-6" style={{ background:'rgba(255,255,255,0.15)', border:'1px solid rgba(255,255,255,0.15)' }}>
+                <h3 className="text-sm font-semibold text-slate-900 font-display mb-4">⚖️ Modality Weight Distribution</h3>
                 <div className="flex items-center gap-6">
                   <PieChart width={160} height={160}>
                     <Pie data={weightData} cx={75} cy={75} innerRadius={45} outerRadius={70}
@@ -279,20 +279,20 @@ export default function DiagnosticReport() {
                       {weightData.map((e,i) => <Cell key={i} fill={e.color} fillOpacity={0.85} />)}
                     </Pie>
                     <Tooltip formatter={v=>`${v}%`}
-                      contentStyle={{ background:'#0a0a14', border:'1px solid rgba(255,255,255,0.08)', borderRadius:10, fontSize:10, color:'#e2e8f0' }} />
+                      contentStyle={{ background:'#0a0a14', border:'1px solid rgba(255,255,255,0.15)', borderRadius:10, fontSize:10, color:'#e2e8f0' }} />
                   </PieChart>
                   <div className="flex flex-col gap-2">
                     {weightData.map(({ name, value, color }) => (
                       <div key={name} className="flex items-center gap-2">
                         <span className="w-2.5 h-2.5 rounded-full flex-shrink-0" style={{ background:color }} />
-                        <span className="text-xs text-slate-400">{name}</span>
+                        <span className="text-xs text-slate-600">{name}</span>
                         <span className="text-xs font-semibold ml-auto" style={{ color }}>{value}%</span>
                       </div>
                     ))}
                   </div>
                 </div>
-                <div className="mt-4 p-3 rounded-xl text-xs text-slate-500"
-                  style={{ background:'rgba(255,255,255,0.02)', border:'1px solid rgba(255,255,255,0.05)' }}>
+                <div className="mt-4 p-3 rounded-xl text-xs text-slate-600"
+                  style={{ background:'rgba(255,255,255,0.15)', border:'1px solid rgba(255,255,255,0.15)' }}>
                   Weights are normalized from validation-set AUC scores: Voice 0.904 · Tablet ~0.95 · Wave 0.811 · Spiral 0.772
                 </div>
               </div>
@@ -300,48 +300,48 @@ export default function DiagnosticReport() {
 
             {/* Clinical recommendation */}
             <div className="rounded-2xl p-6" style={{ background:lCfg.bg, border:`1px solid ${lCfg.border}` }}>
-              <h3 className="text-sm font-semibold text-white font-display mb-4 flex items-center gap-2">
+              <h3 className="text-sm font-semibold text-slate-900 font-display mb-4 flex items-center gap-2">
                 🏥 Clinical Recommendation
               </h3>
               <div className="text-3xl mb-3">{lCfg.icon}</div>
-              <p className="text-sm text-slate-300 leading-relaxed mb-4">{lCfg.rec}</p>
+              <p className="text-sm text-slate-700 leading-relaxed mb-4">{lCfg.rec}</p>
               <div className="flex flex-col gap-2">
                 {r.risk_level === 'high' && (
                   <>
-                    <div className="flex items-start gap-2 text-xs text-slate-400">
+                    <div className="flex items-start gap-2 text-xs text-slate-600">
                       <span className="text-rose-400 mt-0.5">→</span>Neurologist referral
                     </div>
-                    <div className="flex items-start gap-2 text-xs text-slate-400">
+                    <div className="flex items-start gap-2 text-xs text-slate-600">
                       <span className="text-rose-400 mt-0.5">→</span>MRI and DaTscan imaging
                     </div>
-                    <div className="flex items-start gap-2 text-xs text-slate-400">
+                    <div className="flex items-start gap-2 text-xs text-slate-600">
                       <span className="text-rose-400 mt-0.5">→</span>UPDRS motor assessment
                     </div>
                   </>
                 )}
                 {r.risk_level === 'moderate' && (
                   <>
-                    <div className="flex items-start gap-2 text-xs text-slate-400">
+                    <div className="flex items-start gap-2 text-xs text-slate-600">
                       <span className="text-amber-400 mt-0.5">→</span>Follow-up in 3–6 months
                     </div>
-                    <div className="flex items-start gap-2 text-xs text-slate-400">
+                    <div className="flex items-start gap-2 text-xs text-slate-600">
                       <span className="text-amber-400 mt-0.5">→</span>Monitor tremor frequency
                     </div>
                   </>
                 )}
                 {r.risk_level === 'low' && (
                   <>
-                    <div className="flex items-start gap-2 text-xs text-slate-400">
+                    <div className="flex items-start gap-2 text-xs text-slate-600">
                       <span className="text-teal-400 mt-0.5">→</span>Annual routine screening
                     </div>
-                    <div className="flex items-start gap-2 text-xs text-slate-400">
+                    <div className="flex items-start gap-2 text-xs text-slate-600">
                       <span className="text-teal-400 mt-0.5">→</span>Maintain physical activity
                     </div>
                   </>
                 )}
               </div>
               <div className="mt-4 pt-3 border-t text-[10px] text-slate-700"
-                style={{ borderColor:'rgba(255,255,255,0.05)' }}>
+                style={{ borderColor:'rgba(255,255,255,0.15)' }}>
                 ⚠️ This AI assessment is for research use only and must not replace clinical judgment.
               </div>
             </div>
@@ -350,8 +350,8 @@ export default function DiagnosticReport() {
           {/* Regenerate button */}
           <div className="text-center">
             <button onClick={() => setFusedResult(null)}
-              className="px-6 py-2.5 rounded-xl text-sm text-slate-500 hover:text-slate-300 transition-all"
-              style={{ border:'1px solid rgba(255,255,255,0.07)' }}>
+              className="px-6 py-2.5 rounded-xl text-sm text-slate-600 hover:text-slate-700 transition-all"
+              style={{ border:'1px solid rgba(255,255,255,0.15)' }}>
               ↩ Regenerate Report
             </button>
           </div>

@@ -10,7 +10,9 @@ import numpy as np
 import warnings
 warnings.filterwarnings('ignore')
 
+# pyrefly: ignore [missing-import]
 import parselmouth
+# pyrefly: ignore [missing-import]
 from parselmouth.praat import call
 import librosa   # only used for MFCC (calibrated) and spectral features
 

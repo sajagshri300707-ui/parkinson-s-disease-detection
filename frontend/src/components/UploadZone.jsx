@@ -18,8 +18,8 @@ export default function UploadZone({ accept, onFile, icon = '📁', hint = '', l
       onDrop={handleDrop}
       className="relative rounded-3xl cursor-pointer transition-all duration-300 overflow-hidden group"
       style={{
-        background: drag ? 'rgba(0,212,170,0.06)' : 'rgba(255,255,255,0.02)',
-        border: `2px dashed ${drag ? 'rgba(0,212,170,0.5)' : 'rgba(255,255,255,0.08)'}`,
+        background: drag ? 'rgba(0,212,170,0.06)' : 'rgba(255,255,255,0.15)',
+        border: `2px dashed ${drag ? 'rgba(0,212,170,0.5)' : 'rgba(255,255,255,0.15)'}`,
         padding: '52px 32px',
       }}
     >
@@ -32,8 +32,8 @@ export default function UploadZone({ accept, onFile, icon = '📁', hint = '', l
 
       <div className="relative text-center">
         <div className="text-5xl mb-4 animate-float inline-block">{icon}</div>
-        <div className="text-lg font-semibold text-white mb-1 font-display">{label}</div>
-        {subLabel && <div className="text-sm text-slate-500 mb-4">{subLabel}</div>}
+        <div className="text-lg font-semibold text-slate-900 mb-1 font-display">{label}</div>
+        {subLabel && <div className="text-sm text-slate-600 mb-4">{subLabel}</div>}
         {hint && (
           <div className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs text-teal-400 mt-2"
             style={{ background: 'rgba(0,212,170,0.08)', border: '1px solid rgba(0,212,170,0.15)' }}>

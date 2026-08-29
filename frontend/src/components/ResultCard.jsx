@@ -12,7 +12,7 @@ export default function ResultCard({ risk, label, children }) {
         <div className="relative">
           <span className="text-4xl block mb-3">🟡</span>
           <p className="text-xl font-semibold text-amber-400 font-display mb-2">Uncertain</p>
-          <p className="text-sm text-slate-400 mb-4">{label}</p>
+          <p className="text-sm text-slate-600 mb-4">{label}</p>
           <span className="px-4 py-1.5 rounded-full text-xs font-semibold"
             style={{ background: 'rgba(245,158,11,0.15)', border: '1px solid rgba(245,158,11,0.3)', color: '#fbbf24' }}>
             Risk: {pct}%
@@ -35,7 +35,7 @@ export default function ResultCard({ risk, label, children }) {
       <div className="relative">
         <span className="text-4xl block mb-3">{cfg.icon}</span>
         <p className="text-xl font-semibold font-display mb-1" style={{ color: cfg.color }}>{cfg.title}</p>
-        <p className="text-sm text-slate-400 mb-4">{label}</p>
+        <p className="text-sm text-slate-600 mb-4">{label}</p>
         <span className="px-4 py-1.5 rounded-full text-xs font-semibold"
           style={{ background: cfg.badge_bg, border: `1px solid ${cfg.badge_border}`, color: cfg.badge_color }}>
           Risk: {pct}%

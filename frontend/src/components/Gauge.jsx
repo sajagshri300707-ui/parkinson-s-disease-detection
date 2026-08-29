@@ -50,7 +50,7 @@ export default function Gauge({ risk = 0, label = 'Risk Score', size = 200 }) {
         {/* ── Background track ── */}
         <path
           d={`M ${trackStart.x} ${trackStart.y} A ${R} ${R} 0 0 1 ${trackEnd.x} ${trackEnd.y}`}
-          fill="none" stroke="rgba(255,255,255,0.05)" strokeWidth={stroke} strokeLinecap="round"
+          fill="none" stroke="rgba(255,255,255,0.15)" strokeWidth={stroke} strokeLinecap="round"
         />
 
         {/* ── Zone tinting: green / amber / red ── */}

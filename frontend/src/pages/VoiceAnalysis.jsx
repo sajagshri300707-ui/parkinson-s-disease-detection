@@ -136,8 +136,8 @@ export default function VoiceAnalysis() {
         <div className="w-11 h-11 rounded-2xl flex items-center justify-center text-xl flex-shrink-0"
           style={{ background:'rgba(0,212,170,0.1)', border:'1px solid rgba(0,212,170,0.2)' }}>🎙️</div>
         <div>
-          <h2 className="text-xl font-bold text-white font-display">Voice Biomarker Analysis</h2>
-          <p className="text-sm text-slate-500 mt-0.5">752 acoustic biomarkers · Praat + Librosa extraction · Clinical grade</p>
+          <h2 className="text-xl font-bold text-slate-900 font-display">Voice Biomarker Analysis</h2>
+          <p className="text-sm text-slate-600 mt-0.5">752 acoustic biomarkers · Praat + Librosa extraction · Clinical grade</p>
         </div>
       </div>
 
@@ -150,8 +150,8 @@ export default function VoiceAnalysis() {
           hint='Say "Ahhh" steadily for 3–5 seconds in a quiet room'
         />
       ) : (
-        <div className="rounded-2xl p-6" style={{ background:'rgba(255,255,255,0.025)', border:'1px solid rgba(255,255,255,0.08)' }}>
-          <p className="text-xs font-semibold uppercase tracking-widest text-slate-500 mb-3">🎵 {file.name}</p>
+        <div className="rounded-2xl p-6" style={{ background:'rgba(255,255,255,0.15)', border:'1px solid rgba(255,255,255,0.15)' }}>
+          <p className="text-xs font-semibold uppercase tracking-widest text-slate-600 mb-3">🎵 {file.name}</p>
           <audio controls src={audioUrl} className="w-full mb-4" />
           <div className="flex gap-3">
             <button onClick={handleAnalyse} disabled={loading}
@@ -162,8 +162,8 @@ export default function VoiceAnalysis() {
               <span className="relative">{loading ? '⏳ Extracting biomarkers…' : '🔬 Analyse Voice Biomarkers'}</span>
             </button>
             <button onClick={() => { setFile(null); setAudioUrl(null); setVoiceResult(null) }}
-              className="px-5 py-3.5 rounded-xl text-sm text-slate-500 hover:text-white transition-all"
-              style={{ border:'1px solid rgba(255,255,255,0.08)' }}>Clear</button>
+              className="px-5 py-3.5 rounded-xl text-sm text-slate-600 hover:text-slate-900 transition-all"
+              style={{ border:'1px solid rgba(255,255,255,0.15)' }}>Clear</button>
           </div>
         </div>
       )}
@@ -192,7 +192,7 @@ export default function VoiceAnalysis() {
               <div className="relative">
                 <div className="text-5xl mb-4">{cfg.icon}</div>
                 <h3 className="text-2xl font-bold font-display mb-2" style={{ color:cfg.color }}>{cfg.label}</h3>
-                <p className="text-slate-400 text-sm mb-6">Voice biomarker classification · {r.duration_s}s recording · {r.sr / 1000}kHz</p>
+                <p className="text-slate-600 text-sm mb-6">Voice biomarker classification · {r.duration_s}s recording · {r.sr / 1000}kHz</p>
                 <div className="flex items-center gap-6 flex-wrap">
                   {[
                     ['Risk Score',  `${pct}%`,                              cfg.color],
@@ -202,14 +202,14 @@ export default function VoiceAnalysis() {
                   ].map(([lbl, val, col]) => (
                     <div key={lbl}>
                       <div className="text-2xl font-bold font-display" style={{ color:col }}>{val}</div>
-                      <div className="text-xs text-slate-500 uppercase tracking-wider mt-0.5">{lbl}</div>
+                      <div className="text-xs text-slate-600 uppercase tracking-wider mt-0.5">{lbl}</div>
                     </div>
                   ))}
                 </div>
                 {/* Risk bar */}
                 <div className="mt-5">
                   <div className="flex justify-between text-xs mb-1.5">
-                    <span className="text-slate-500">Risk probability</span>
+                    <span className="text-slate-600">Risk probability</span>
                     <span style={{ color:cfg.color }}>{pct}%</span>
                   </div>
                   <div className="progress-bar">
@@ -224,16 +224,16 @@ export default function VoiceAnalysis() {
 
             {/* Gauge */}
             <div className="md:col-span-2 rounded-2xl flex items-center justify-center py-6"
-              style={{ background:'rgba(255,255,255,0.025)', border:'1px solid rgba(255,255,255,0.08)' }}>
+              style={{ background:'rgba(255,255,255,0.15)', border:'1px solid rgba(255,255,255,0.15)' }}>
               <Gauge risk={risk} label="Parkinson's Risk" size={260} />
             </div>
           </div>
 
           {/* ── Row 2: Biomarker cards ── */}
-          <div className="rounded-2xl p-6" style={{ background:'rgba(255,255,255,0.025)', border:'1px solid rgba(255,255,255,0.08)' }}>
-            <h3 className="text-base font-bold text-white font-display mb-1 flex items-center gap-2">
+          <div className="rounded-2xl p-6" style={{ background:'rgba(255,255,255,0.15)', border:'1px solid rgba(255,255,255,0.15)' }}>
+            <h3 className="text-base font-bold text-slate-900 font-display mb-1 flex items-center gap-2">
               🔑 Key Biomarkers
-              <span className="text-xs font-normal text-slate-500 ml-1">clinical reference ranges</span>
+              <span className="text-xs font-normal text-slate-600 ml-1">clinical reference ranges</span>
             </h3>
             <p className="text-xs text-slate-600 mb-5">Green = within normal range · Red = abnormal (PD indicator)</p>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
@@ -249,7 +249,7 @@ export default function VoiceAnalysis() {
                     }}>
                     <div className="absolute top-2 right-2 text-xs font-bold"
                       style={{ color: good?'#00d4aa':'#f43f5e' }}>{good?'✓':'⚠'}</div>
-                    <div className="text-xl font-bold font-display text-white mb-0.5">{val}</div>
+                    <div className="text-xl font-bold font-display text-slate-900 mb-0.5">{val}</div>
                     <div className="text-xs font-semibold mb-0.5" style={{ color:good?'#00d4aa':'#f43f5e' }}>{key}</div>
                     <div className="text-[10px] text-slate-600 mb-2">{meta?.ref}</div>
                     {/* Mini progress bar */}
@@ -268,8 +268,8 @@ export default function VoiceAnalysis() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
             {/* Waveform */}
             {waveData.length > 0 && (
-              <div className="rounded-2xl p-6" style={{ background:'rgba(255,255,255,0.025)', border:'1px solid rgba(255,255,255,0.08)' }}>
-                <h3 className="text-sm font-bold text-white font-display mb-1">📈 Voice Waveform</h3>
+              <div className="rounded-2xl p-6" style={{ background:'rgba(255,255,255,0.15)', border:'1px solid rgba(255,255,255,0.15)' }}>
+                <h3 className="text-sm font-bold text-slate-900 font-display mb-1">📈 Voice Waveform</h3>
                 <p className="text-[11px] text-slate-600 mb-4">Raw amplitude over time</p>
                 <ResponsiveContainer width="100%" height={160}>
                   <AreaChart data={waveData} margin={{ top:5, right:5, bottom:5, left:-20 }}>
@@ -279,11 +279,11 @@ export default function VoiceAnalysis() {
                         <stop offset="100%" stopColor="#00d4aa" stopOpacity={0} />
                       </linearGradient>
                     </defs>
-                    <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.04)" />
+                    <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.15)" />
                     <XAxis dataKey="t" tick={{ fill:'#475569', fontSize:9 }} axisLine={false} tickLine={false}
                       label={{ value:'Time (s)', position:'insideBottomRight', fill:'#475569', fontSize:9 }} />
                     <YAxis tick={{ fill:'#475569', fontSize:9 }} axisLine={false} tickLine={false} />
-                    <Tooltip contentStyle={{ background:'#0a0a14', border:'1px solid rgba(255,255,255,0.08)', borderRadius:10, fontSize:10, color:'#e2e8f0' }} />
+                    <Tooltip contentStyle={{ background:'#0a0a14', border:'1px solid rgba(255,255,255,0.15)', borderRadius:10, fontSize:10, color:'#e2e8f0' }} />
                     <Area type="monotone" dataKey="v" stroke="#00d4aa" strokeWidth={1.5} fill="url(#waveGrad)" dot={false} animationDuration={800} />
                   </AreaChart>
                 </ResponsiveContainer>
@@ -292,8 +292,8 @@ export default function VoiceAnalysis() {
 
             {/* Mel Spectrogram */}
             {r.spectrogram && (
-              <div className="rounded-2xl p-6" style={{ background:'rgba(255,255,255,0.025)', border:'1px solid rgba(255,255,255,0.08)' }}>
-                <h3 className="text-sm font-bold text-white font-display mb-1">🎨 Mel Spectrogram</h3>
+              <div className="rounded-2xl p-6" style={{ background:'rgba(255,255,255,0.15)', border:'1px solid rgba(255,255,255,0.15)' }}>
+                <h3 className="text-sm font-bold text-slate-900 font-display mb-1">🎨 Mel Spectrogram</h3>
                 <p className="text-[11px] text-slate-600 mb-4">64-band log mel power (dB) — viridis colormap</p>
                 <SpectrogramCanvas data={r.spectrogram} />
                 <div className="flex justify-between mt-2 text-[9px] text-slate-700">
@@ -307,16 +307,16 @@ export default function VoiceAnalysis() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
             {/* Biomarker bar chart */}
             {bioBarData.length > 0 && (
-              <div className="rounded-2xl p-6" style={{ background:'rgba(255,255,255,0.025)', border:'1px solid rgba(255,255,255,0.08)' }}>
-                <h3 className="text-sm font-bold text-white font-display mb-1">📊 Biomarker Values</h3>
+              <div className="rounded-2xl p-6" style={{ background:'rgba(255,255,255,0.15)', border:'1px solid rgba(255,255,255,0.15)' }}>
+                <h3 className="text-sm font-bold text-slate-900 font-display mb-1">📊 Biomarker Values</h3>
                 <p className="text-[11px] text-slate-600 mb-4">Green = within normal range · Red = elevated</p>
                 <ResponsiveContainer width="100%" height={200}>
                   <BarChart data={bioBarData} margin={{ top:5, right:10, bottom:34, left:-10 }}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.04)" vertical={false} />
+                    <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.15)" vertical={false} />
                     <XAxis dataKey="name" tick={{ fill:'#64748b', fontSize:9 }} axisLine={false} tickLine={false}
                       angle={-25} textAnchor="end" interval={0} />
                     <YAxis tick={{ fill:'#475569', fontSize:9 }} axisLine={false} tickLine={false} />
-                    <Tooltip contentStyle={{ background:'#0a0a14', border:'1px solid rgba(255,255,255,0.08)', borderRadius:10, fontSize:10, color:'#e2e8f0' }} />
+                    <Tooltip contentStyle={{ background:'#0a0a14', border:'1px solid rgba(255,255,255,0.15)', borderRadius:10, fontSize:10, color:'#e2e8f0' }} />
                     <Bar dataKey="value" radius={[6,6,0,0]} maxBarSize={40}>
                       {bioBarData.map((entry, i) => (
                         <Cell key={i} fill={entry.good ? '#00d4aa' : '#f43f5e'} fillOpacity={0.85} />
@@ -329,17 +329,17 @@ export default function VoiceAnalysis() {
 
             {/* Biomarker Radar */}
             {radarData.length > 0 && (
-              <div className="rounded-2xl p-6" style={{ background:'rgba(255,255,255,0.025)', border:'1px solid rgba(255,255,255,0.08)' }}>
-                <h3 className="text-sm font-bold text-white font-display mb-1">🕸️ Biomarker Radar</h3>
+              <div className="rounded-2xl p-6" style={{ background:'rgba(255,255,255,0.15)', border:'1px solid rgba(255,255,255,0.15)' }}>
+                <h3 className="text-sm font-bold text-slate-900 font-display mb-1">🕸️ Biomarker Radar</h3>
                 <p className="text-[11px] text-slate-600 mb-2">Normalised biomarker profile (0–100)</p>
                 <ResponsiveContainer width="100%" height={220}>
                   <RadarChart data={radarData} margin={{ top:10, right:30, bottom:10, left:30 }}>
-                    <PolarGrid stroke="rgba(255,255,255,0.06)" />
+                    <PolarGrid stroke="rgba(255,255,255,0.15)" />
                     <PolarAngleAxis dataKey="subject" tick={<RadarTick />} />
                     <PolarRadiusAxis angle={30} domain={[0,100]} tick={{ fill:'#334155', fontSize:8 }} axisLine={false} />
                     <Radar dataKey="value" stroke={cfg.color} fill={cfg.color} fillOpacity={0.12} strokeWidth={2}
                       dot={{ fill:cfg.color, r:3 }} />
-                    <Tooltip contentStyle={{ background:'#0a0a14', border:'1px solid rgba(255,255,255,0.08)', borderRadius:10, fontSize:10, color:'#e2e8f0' }} />
+                    <Tooltip contentStyle={{ background:'#0a0a14', border:'1px solid rgba(255,255,255,0.15)', borderRadius:10, fontSize:10, color:'#e2e8f0' }} />
                   </RadarChart>
                 </ResponsiveContainer>
               </div>
@@ -347,8 +347,8 @@ export default function VoiceAnalysis() {
           </div>
 
           {/* ── Row 5: Clinical Interpretation ── */}
-          <div className="rounded-2xl p-6" style={{ background:'rgba(255,255,255,0.025)', border:'1px solid rgba(255,255,255,0.08)' }}>
-            <h3 className="text-sm font-bold text-white font-display mb-4">🧬 Clinical Interpretation</h3>
+          <div className="rounded-2xl p-6" style={{ background:'rgba(255,255,255,0.15)', border:'1px solid rgba(255,255,255,0.15)' }}>
+            <h3 className="text-sm font-bold text-slate-900 font-display mb-4">🧬 Clinical Interpretation</h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
               {Object.entries(r.biomarkers).map(([key, val]) => {
                 const meta = BIOMARKER_META[key]
@@ -360,7 +360,7 @@ export default function VoiceAnalysis() {
                       <span className="text-[11px] font-semibold" style={{ color:good?'#00d4aa':'#f43f5e' }}>{key}</span>
                       <span className="text-[10px]" style={{ color:good?'#00d4aa':'#f43f5e' }}>{good?'Normal':'Abnormal'}</span>
                     </div>
-                    <div className="text-xs text-slate-300 font-mono">{val} {meta?.unit}</div>
+                    <div className="text-xs text-slate-700 font-mono">{val} {meta?.unit}</div>
                     <div className="text-[10px] text-slate-600 mt-0.5">Ref: {meta?.ref}</div>
                     <div className="text-[10px] text-slate-700 mt-1">{meta?.desc}</div>
                   </div>
@@ -371,7 +371,7 @@ export default function VoiceAnalysis() {
 
           {/* Disclaimer */}
           <div className="rounded-xl py-3 px-4 text-center text-xs text-slate-700"
-            style={{ border:'1px solid rgba(255,255,255,0.04)' }}>
+            style={{ border:'1px solid rgba(255,255,255,0.15)' }}>
             ⚠️ For research and educational use only — not a substitute for clinical diagnosis.
           </div>
         </>

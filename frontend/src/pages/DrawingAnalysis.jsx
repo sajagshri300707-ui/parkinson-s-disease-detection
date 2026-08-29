@@ -4,9 +4,8 @@ import { analyseDrawing, analyseTablet } from '../api/client'
 import UploadZone from '../components/UploadZone'
 import Spinner from '../components/Spinner'
 import Gauge from '../components/Gauge'
-import FeedbackBanner from '../components/FeedbackBanner'
 import {
-  AreaChart, Area, LineChart, Line, BarChart, Bar, Cell,
+  AreaChart, Area, BarChart, Bar, Cell,
   XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid,
   RadarChart, Radar, PolarGrid, PolarAngleAxis, PolarRadiusAxis,
   PieChart, Pie,
@@ -20,14 +19,14 @@ const TABS = [
 
 /* ── Kinematic radar meta ──────────────────────────────────────── */
 const KIN_META = {
-  'Velocity Mean':     { ref:200, desc:'Mean pen speed' },
-  'Velocity CV':       { ref:0.8, desc:'Speed variability' },
-  'Pressure Mean':     { ref:0.5, desc:'Average pressure' },
-  'Pressure CV':       { ref:0.3, desc:'Pressure variability' },
-  'Jerk Mean':         { ref:5000, desc:'Movement jerkiness' },
-  'Smoothness Ratio':  { ref:3,   desc:'Path tortuosity' },
-  'Angle Change Mean': { ref:0.3,  desc:'Direction variability' },
-  'Duration (s)':      { ref:30,  desc:'Total task time' },
+  'Velocity Mean':     { ref:200,  max:500,   desc:'Mean pen speed' },
+  'Velocity CV':       { ref:0.8,  max:3,     desc:'Speed variability' },
+  'Pressure Mean':     { ref:0.5,  max:1,     desc:'Average pressure' },
+  'Pressure CV':       { ref:0.3,  max:2,     desc:'Pressure variability' },
+  'Jerk Mean':         { ref:5000, max:20000, desc:'Movement jerkiness' },
+  'Smoothness Ratio':  { ref:3,    max:10,    desc:'Path tortuosity' },
+  'Angle Change Mean': { ref:0.3,  max:1.5,   desc:'Direction variability' },
+  'Duration (s)':      { ref:30,   max:120,   desc:'Total task time' },
 }
 
 /* ── Donut segment for confidence band ───────────────────────── */
@@ -49,12 +48,12 @@ function BandDonut({ risk, band }) {
           startAngle={90} endAngle={-270} dataKey="value"
           animationBegin={0} animationDuration={900}>
           <Cell fill="url(#pieGrad)" />
-          <Cell fill="rgba(255,255,255,0.04)" />
+          <Cell fill="rgba(255,255,255,0.15)" />
         </Pie>
       </PieChart>
       <div className="text-center -mt-3">
         <div className="text-2xl font-bold font-display" style={{ color }}>{pct}%</div>
-        <div className="text-xs text-slate-500 uppercase tracking-wider">{bandLabel}</div>
+        <div className="text-xs text-slate-600 uppercase tracking-wider">{bandLabel}</div>
       </div>
     </div>
   )
@@ -70,7 +69,7 @@ function StrokePath({ strokePath }) {
   const W = 200, H = 150
   const pts = xs.map((x, i) => `${((x - minX) / rngX * (W-20) + 10).toFixed(1)},${((ys[i] - minY) / rngY * (H-20) + 10).toFixed(1)}`).join(' ')
   return (
-    <div className="rounded-xl overflow-hidden" style={{ background:'rgba(255,255,255,0.03)', border:'1px solid rgba(255,255,255,0.06)' }}>
+    <div className="rounded-xl overflow-hidden" style={{ background:'rgba(255,255,255,0.15)', border:'1px solid rgba(255,255,255,0.15)' }}>
       <p className="text-[10px] text-slate-600 px-3 pt-2 uppercase tracking-widest">Stroke Path</p>
       <svg viewBox={`0 0 ${W} ${H}`} width="100%" style={{ display:'block' }}>
         <polyline points={pts} fill="none" stroke="#7c3aed" strokeWidth="1.5"
@@ -120,14 +119,14 @@ export default function DrawingAnalysis() {
         <div className="w-11 h-11 rounded-2xl flex items-center justify-center text-xl"
           style={{ background:'rgba(124,58,237,0.1)', border:'1px solid rgba(124,58,237,0.25)' }}>✍️</div>
         <div>
-          <h2 className="text-xl font-bold text-white font-display">Drawing Tremor Analysis</h2>
-          <p className="text-sm text-slate-500">HOG features detect micro-tremors · Kinematic analysis via digitized tablet</p>
+          <h2 className="text-xl font-bold text-slate-900 font-display">Drawing Tremor Analysis</h2>
+          <p className="text-sm text-slate-600">HOG features detect micro-tremors · Kinematic analysis via digitized tablet</p>
         </div>
       </div>
 
       {/* ── Tabs ── */}
       <div className="flex gap-2 mb-7 p-1 rounded-2xl w-fit flex-wrap"
-        style={{ background:'rgba(255,255,255,0.02)', border:'1px solid rgba(255,255,255,0.06)' }}>
+        style={{ background:'rgba(255,255,255,0.15)', border:'1px solid rgba(255,255,255,0.15)' }}>
         {TABS.map(({ key, icon, label }) => (
           <button key={key} onClick={() => { setActiveTab(key); setError(null) }}
             className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-medium transition-all duration-200"
@@ -154,7 +153,7 @@ export default function DrawingAnalysis() {
           <div className="flex items-start gap-3 rounded-xl px-4 py-3 text-sm"
             style={{ background:'rgba(124,58,237,0.05)', border:'1px solid rgba(124,58,237,0.15)' }}>
             <span>ℹ️</span>
-            <span className="text-slate-400 text-xs">{t.desc}{activeTab==='spiral'
+            <span className="text-slate-600 text-xs">{t.desc}{activeTab==='spiral'
               ? ' — Draw an Archimedean spiral from centre outward on white paper. Photograph flat under good lighting.'
               : ' — Draw a continuous wave (repeating sine-curve) across a blank page. Keep spacing even.'}</span>
           </div>
@@ -166,8 +165,8 @@ export default function DrawingAnalysis() {
         <div className="space-y-5">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
             {/* Image preview */}
-            <div className="rounded-2xl p-5" style={{ background:'rgba(255,255,255,0.02)', border:'1px solid rgba(255,255,255,0.07)' }}>
-              <p className="text-xs font-medium uppercase tracking-widest text-slate-500 mb-3">Preview</p>
+            <div className="rounded-2xl p-5" style={{ background:'rgba(255,255,255,0.15)', border:'1px solid rgba(255,255,255,0.15)' }}>
+              <p className="text-xs font-medium uppercase tracking-widest text-slate-600 mb-3">Preview</p>
               <div className="rounded-xl overflow-hidden bg-white/5 mb-4 flex items-center justify-center" style={{ minHeight:200 }}>
                 <img src={previews[activeTab]} alt="Drawing preview" className="max-h-64 w-full object-contain" />
               </div>
@@ -178,8 +177,8 @@ export default function DrawingAnalysis() {
                   {loading ? 'Analysing…' : '🔬 Analyse Drawing'}
                 </button>
                 <button onClick={() => { setFiles(p=>({...p,[activeTab]:null})); setR(activeTab,null) }}
-                  className="px-6 py-3.5 rounded-xl text-sm text-slate-500 transition-all hover:text-slate-300"
-                  style={{ border:'1px solid rgba(255,255,255,0.07)' }}>Clear</button>
+                  className="px-6 py-3.5 rounded-xl text-sm text-slate-600 transition-all hover:text-slate-700"
+                  style={{ border:'1px solid rgba(255,255,255,0.15)' }}>Clear</button>
               </div>
             </div>
 
@@ -192,20 +191,20 @@ export default function DrawingAnalysis() {
                 <>
                   {/* Band donut */}
                   <div className="rounded-2xl p-5 flex flex-col items-center"
-                    style={{ background:'rgba(255,255,255,0.025)', border:'1px solid rgba(255,255,255,0.08)' }}>
-                    <h3 className="text-sm font-bold text-white font-display mb-3 self-start">📊 Risk Assessment</h3>
+                    style={{ background:'rgba(255,255,255,0.15)', border:'1px solid rgba(255,255,255,0.15)' }}>
+                    <h3 className="text-sm font-bold text-slate-900 font-display mb-3 self-start">📊 Risk Assessment</h3>
                     <BandDonut risk={r.risk} band={r.band} />
                     <div className="mt-3 text-center">
-                      <div className="text-sm font-semibold text-white">
+                      <div className="text-sm font-semibold text-slate-900">
                         {r.label === 'parkinson' ? "Parkinson's Detected" : 'Healthy Pattern'}
                       </div>
-                      <div className="text-xs text-slate-500 mt-0.5">{t.label} HOG classification</div>
+                      <div className="text-xs text-slate-600 mt-0.5">{t.label} HOG classification</div>
                     </div>
                   </div>
 
                   {/* Stats */}
                   <div className="rounded-2xl p-5 grid grid-cols-2 gap-3"
-                    style={{ background:'rgba(255,255,255,0.025)', border:'1px solid rgba(255,255,255,0.08)' }}>
+                    style={{ background:'rgba(255,255,255,0.15)', border:'1px solid rgba(255,255,255,0.15)' }}>
                     {[
                       ['Raw Prob',   `${(r.raw_prob*100).toFixed(1)}%`,  '#94a3b8'],
                       ['Cal Risk',   `${(r.risk*100).toFixed(1)}%`,      r.risk>=0.5?'#f43f5e':'#00d4aa'],
@@ -224,18 +223,16 @@ export default function DrawingAnalysis() {
           </div>
 
           {r && (
-            <div className="rounded-2xl p-6" style={{ background:'rgba(255,255,255,0.025)', border:'1px solid rgba(255,255,255,0.08)' }}>
-              <h3 className="text-sm font-bold text-white font-display mb-3">🎯 Full Risk Gauge</h3>
+            <div className="rounded-2xl p-6" style={{ background:'rgba(255,255,255,0.15)', border:'1px solid rgba(255,255,255,0.15)' }}>
+              <h3 className="text-sm font-bold text-slate-900 font-display mb-3">🎯 Full Risk Gauge</h3>
               <div className="flex justify-center">
                 <Gauge risk={r.risk} label={`${t.label} Risk`} size={250} />
               </div>
-              <div className="mt-4 p-4 rounded-xl text-xs text-slate-500"
-                style={{ background:'rgba(255,255,255,0.02)', border:'1px solid rgba(255,255,255,0.05)' }}>
-                <p className="font-semibold text-slate-400 mb-1">How HOG analysis works</p>
+              <div className="mt-4 p-4 rounded-xl text-xs text-slate-600"
+                style={{ background:'rgba(255,255,255,0.15)', border:'1px solid rgba(255,255,255,0.15)' }}>
+                <p className="font-semibold text-slate-600 mb-1">How HOG analysis works</p>
                 <p>Histogram of Oriented Gradients (HOG) captures the micro-tremor signature in the pen strokes. Parkinson's patients exhibit irregular spacing and frequency variation. The model was trained on {activeTab==='spiral'?72:72} real patient {activeTab} drawings.</p>
               </div>
-              
-              <FeedbackBanner sampleId={r.sample_id} />
             </div>
           )}
 
@@ -270,7 +267,7 @@ function TabletPanel({ file, result:r, loading, error, onFile, onAnalyse, onClea
       <div className="flex items-start gap-3 rounded-xl px-4 py-3 text-sm"
         style={{ background:'rgba(124,58,237,0.05)', border:'1px solid rgba(124,58,237,0.15)' }}>
         <span>ℹ️</span>
-        <span className="text-slate-400 text-xs">Upload the raw .txt file from a digitized graphics tablet (x;y;button;pressure;tilt;timestamp). Extracts 30 kinematic features with 95% LOO accuracy.</span>
+        <span className="text-slate-600 text-xs">Upload the raw .txt file from a digitized graphics tablet (x;y;button;pressure;tilt;timestamp). Extracts 30 kinematic features with 95% LOO accuracy.</span>
       </div>
       <UploadZone accept=".txt" onFile={onFile} icon="📄"
         label="Upload tablet .txt data file" subLabel=".txt format"
@@ -279,12 +276,12 @@ function TabletPanel({ file, result:r, loading, error, onFile, onAnalyse, onClea
   ) : (
     <div className="space-y-5">
       {/* File info + button */}
-      <div className="rounded-2xl p-5" style={{ background:'rgba(255,255,255,0.02)', border:'1px solid rgba(255,255,255,0.07)' }}>
+      <div className="rounded-2xl p-5" style={{ background:'rgba(255,255,255,0.15)', border:'1px solid rgba(255,255,255,0.15)' }}>
         <div className="flex items-center justify-between">
           <div>
-            <p className="text-xs font-medium uppercase tracking-widest text-slate-500">File loaded</p>
-            <p className="text-white font-semibold font-display mt-0.5">{file.name}</p>
-            <p className="text-sm text-slate-500">{(file.size/1024).toFixed(1)} KB</p>
+            <p className="text-xs font-medium uppercase tracking-widest text-slate-600">File loaded</p>
+            <p className="text-slate-900 font-semibold font-display mt-0.5">{file.name}</p>
+            <p className="text-sm text-slate-600">{(file.size/1024).toFixed(1)} KB</p>
           </div>
           <span className="text-3xl">📄</span>
         </div>
@@ -294,8 +291,8 @@ function TabletPanel({ file, result:r, loading, error, onFile, onAnalyse, onClea
             style={{ background:'linear-gradient(135deg,rgba(0,212,170,0.15),rgba(124,58,237,0.15))', border:'1px solid rgba(0,212,170,0.3)', color:'#00d4aa' }}>
             {loading ? 'Analysing…' : '🔬 Analyse Kinematics'}
           </button>
-          <button onClick={onClear} className="px-6 py-3.5 rounded-xl text-sm text-slate-500 hover:text-slate-300 transition-all"
-            style={{ border:'1px solid rgba(255,255,255,0.07)' }}>Clear</button>
+          <button onClick={onClear} className="px-6 py-3.5 rounded-xl text-sm text-slate-600 hover:text-slate-700 transition-all"
+            style={{ border:'1px solid rgba(255,255,255,0.15)' }}>Clear</button>
         </div>
       </div>
 
@@ -315,19 +312,19 @@ function TabletPanel({ file, result:r, loading, error, onFile, onAnalyse, onClea
               <h3 className="text-xl font-bold font-display mb-1" style={{ color:riskCol }}>
                 {r.label==='parkinson'?"Parkinson's Detected":"Healthy Pattern"}
               </h3>
-              <p className="text-slate-400 text-sm mb-5">Kinematic analysis · {r.n_points} data points</p>
+              <p className="text-slate-600 text-sm mb-5">Kinematic analysis · {r.n_points} data points</p>
               <div className="flex gap-6 flex-wrap">
                 <div>
                   <div className="text-2xl font-bold font-display" style={{ color:riskCol }}>{riskPct}%</div>
-                  <div className="text-[10px] text-slate-500 uppercase tracking-wider">Risk</div>
+                  <div className="text-[10px] text-slate-600 uppercase tracking-wider">Risk</div>
                 </div>
                 <div>
-                  <div className="text-2xl font-bold font-display text-white">{(r.confidence*100).toFixed(1)}%</div>
-                  <div className="text-[10px] text-slate-500 uppercase tracking-wider">Confidence</div>
+                  <div className="text-2xl font-bold font-display text-slate-900">{(r.confidence*100).toFixed(1)}%</div>
+                  <div className="text-[10px] text-slate-600 uppercase tracking-wider">Confidence</div>
                 </div>
                 <div>
-                  <div className="text-2xl font-bold font-display text-white">{r.n_points}</div>
-                  <div className="text-[10px] text-slate-500 uppercase tracking-wider">Points</div>
+                  <div className="text-2xl font-bold font-display text-slate-900">{r.n_points}</div>
+                  <div className="text-[10px] text-slate-600 uppercase tracking-wider">Points</div>
                 </div>
               </div>
               <div className="mt-4 progress-bar">
@@ -335,7 +332,7 @@ function TabletPanel({ file, result:r, loading, error, onFile, onAnalyse, onClea
               </div>
             </div>
             <div className="rounded-2xl flex items-center justify-center py-4"
-              style={{ background:'rgba(255,255,255,0.025)', border:'1px solid rgba(255,255,255,0.08)' }}>
+              style={{ background:'rgba(255,255,255,0.15)', border:'1px solid rgba(255,255,255,0.15)' }}>
               <Gauge risk={r.risk} label="Kinematic Risk" size={240} />
             </div>
           </div>
@@ -343,8 +340,8 @@ function TabletPanel({ file, result:r, loading, error, onFile, onAnalyse, onClea
           {/* Row 2: Velocity + Pressure charts */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
             {velData.length > 0 && (
-              <div className="rounded-2xl p-6" style={{ background:'rgba(255,255,255,0.025)', border:'1px solid rgba(255,255,255,0.08)' }}>
-                <h3 className="text-sm font-bold text-white font-display mb-1">🏃 Velocity Profile</h3>
+              <div className="rounded-2xl p-6" style={{ background:'rgba(255,255,255,0.15)', border:'1px solid rgba(255,255,255,0.15)' }}>
+                <h3 className="text-sm font-bold text-slate-900 font-display mb-1">🏃 Velocity Profile</h3>
                 <p className="text-[11px] text-slate-600 mb-4">Pen tip speed over time (px/ms)</p>
                 <ResponsiveContainer width="100%" height={160}>
                   <AreaChart data={velData} margin={{ top:5, right:5, bottom:5, left:-15 }}>
@@ -354,19 +351,19 @@ function TabletPanel({ file, result:r, loading, error, onFile, onAnalyse, onClea
                         <stop offset="100%" stopColor="#7c3aed" stopOpacity={0} />
                       </linearGradient>
                     </defs>
-                    <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.04)" />
+                    <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.15)" />
                     <XAxis dataKey="t" tick={{ fill:'#475569', fontSize:9 }} axisLine={false} tickLine={false}
                       label={{ value:'Time', position:'insideBottomRight', fill:'#475569', fontSize:9 }} />
                     <YAxis tick={{ fill:'#475569', fontSize:9 }} axisLine={false} tickLine={false} />
-                    <Tooltip contentStyle={{ background:'#0a0a14', border:'1px solid rgba(255,255,255,0.08)', borderRadius:10, fontSize:10, color:'#e2e8f0' }} />
+                    <Tooltip contentStyle={{ background:'#0a0a14', border:'1px solid rgba(255,255,255,0.15)', borderRadius:10, fontSize:10, color:'#e2e8f0' }} />
                     <Area type="monotone" dataKey="v" stroke="#7c3aed" strokeWidth={1.5} fill="url(#velGrad)" dot={false} animationDuration={900} />
                   </AreaChart>
                 </ResponsiveContainer>
               </div>
             )}
             {prData.length > 0 && (
-              <div className="rounded-2xl p-6" style={{ background:'rgba(255,255,255,0.025)', border:'1px solid rgba(255,255,255,0.08)' }}>
-                <h3 className="text-sm font-bold text-white font-display mb-1">✏️ Pressure Profile</h3>
+              <div className="rounded-2xl p-6" style={{ background:'rgba(255,255,255,0.15)', border:'1px solid rgba(255,255,255,0.15)' }}>
+                <h3 className="text-sm font-bold text-slate-900 font-display mb-1">✏️ Pressure Profile</h3>
                 <p className="text-[11px] text-slate-600 mb-4">Pen tip pressure over time</p>
                 <ResponsiveContainer width="100%" height={160}>
                   <AreaChart data={prData} margin={{ top:5, right:5, bottom:5, left:-15 }}>
@@ -376,10 +373,10 @@ function TabletPanel({ file, result:r, loading, error, onFile, onAnalyse, onClea
                         <stop offset="100%" stopColor="#f59e0b" stopOpacity={0} />
                       </linearGradient>
                     </defs>
-                    <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.04)" />
+                    <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.15)" />
                     <XAxis dataKey="t" tick={{ fill:'#475569', fontSize:9 }} axisLine={false} tickLine={false} />
                     <YAxis tick={{ fill:'#475569', fontSize:9 }} axisLine={false} tickLine={false} />
-                    <Tooltip contentStyle={{ background:'#0a0a14', border:'1px solid rgba(255,255,255,0.08)', borderRadius:10, fontSize:10, color:'#e2e8f0' }} />
+                    <Tooltip contentStyle={{ background:'#0a0a14', border:'1px solid rgba(255,255,255,0.15)', borderRadius:10, fontSize:10, color:'#e2e8f0' }} />
                     <Area type="monotone" dataKey="v" stroke="#f59e0b" strokeWidth={1.5} fill="url(#prGrad)" dot={false} animationDuration={900} />
                   </AreaChart>
                 </ResponsiveContainer>
@@ -390,30 +387,30 @@ function TabletPanel({ file, result:r, loading, error, onFile, onAnalyse, onClea
           {/* Row 3: Kinematic metrics radar + bar */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
             {radarData.length >= 3 && (
-              <div className="rounded-2xl p-6" style={{ background:'rgba(255,255,255,0.025)', border:'1px solid rgba(255,255,255,0.08)' }}>
-                <h3 className="text-sm font-bold text-white font-display mb-4">🕸️ Kinematic Radar</h3>
+              <div className="rounded-2xl p-6" style={{ background:'rgba(255,255,255,0.15)', border:'1px solid rgba(255,255,255,0.15)' }}>
+                <h3 className="text-sm font-bold text-slate-900 font-display mb-4">🕸️ Kinematic Radar</h3>
                 <ResponsiveContainer width="100%" height={230}>
                   <RadarChart data={radarData} margin={{ top:10, right:30, bottom:10, left:30 }}>
-                    <PolarGrid stroke="rgba(255,255,255,0.06)" />
+                    <PolarGrid stroke="rgba(255,255,255,0.15)" />
                     <PolarAngleAxis dataKey="subject" tick={{ fill:'#475569', fontSize:9, fontFamily:'Inter' }} />
                     <PolarRadiusAxis domain={[0,100]} tick={false} axisLine={false} />
                     <Radar dataKey="value" stroke={riskCol} fill={riskCol} fillOpacity={0.12} strokeWidth={2}
                       dot={{ fill:riskCol, r:3 }} />
-                    <Tooltip contentStyle={{ background:'#0a0a14', border:'1px solid rgba(255,255,255,0.08)', borderRadius:10, fontSize:10, color:'#e2e8f0' }} />
+                    <Tooltip contentStyle={{ background:'#0a0a14', border:'1px solid rgba(255,255,255,0.15)', borderRadius:10, fontSize:10, color:'#e2e8f0' }} />
                   </RadarChart>
                 </ResponsiveContainer>
               </div>
             )}
 
             {/* Kinematic metric cards */}
-            <div className="rounded-2xl p-6" style={{ background:'rgba(255,255,255,0.025)', border:'1px solid rgba(255,255,255,0.08)' }}>
-              <h3 className="text-sm font-bold text-white font-display mb-4">📐 Kinematic Metrics</h3>
+            <div className="rounded-2xl p-6" style={{ background:'rgba(255,255,255,0.15)', border:'1px solid rgba(255,255,255,0.15)' }}>
+              <h3 className="text-sm font-bold text-slate-900 font-display mb-4">📐 Kinematic Metrics</h3>
               <div className="grid grid-cols-2 gap-2.5">
                 {Object.entries(r.metrics).map(([k, v]) => (
                   <div key={k} className="rounded-xl p-3 text-center"
-                    style={{ background:'rgba(255,255,255,0.02)', border:'1px solid rgba(255,255,255,0.05)' }}>
-                    <div className="text-lg font-bold text-white font-display">{v}</div>
-                    <div className="text-[10px] text-slate-400 mt-0.5">{k}</div>
+                    style={{ background:'rgba(255,255,255,0.15)', border:'1px solid rgba(255,255,255,0.15)' }}>
+                    <div className="text-lg font-bold text-slate-900 font-display">{v}</div>
+                    <div className="text-[10px] text-slate-600 mt-0.5">{k}</div>
                     <div className="text-[9px] text-slate-700">{KIN_META[k]?.desc}</div>
                   </div>
                 ))}
@@ -423,8 +420,8 @@ function TabletPanel({ file, result:r, loading, error, onFile, onAnalyse, onClea
 
           {/* Stroke path */}
           {r.stroke_path && (
-            <div className="rounded-2xl p-6" style={{ background:'rgba(255,255,255,0.025)', border:'1px solid rgba(255,255,255,0.08)' }}>
-              <h3 className="text-sm font-bold text-white font-display mb-4">🖊️ Reconstructed Stroke Path</h3>
+            <div className="rounded-2xl p-6" style={{ background:'rgba(255,255,255,0.15)', border:'1px solid rgba(255,255,255,0.15)' }}>
+              <h3 className="text-sm font-bold text-slate-900 font-display mb-4">🖊️ Reconstructed Stroke Path</h3>
               <StrokePath strokePath={r.stroke_path} />
             </div>
           )}
