@@ -54,8 +54,8 @@ export default function App() {
           {/* ── Footer ── */}
           <footer className="mt-8 border-t py-6 text-center"
             style={{ borderColor:'rgba(255,255,255,0.15)' }}>
-            <p className="text-xs text-slate-700 mb-1">
-              ⚠️ NeuroScan AI is intended for <strong className="text-slate-600">research and educational purposes only</strong>. 
+            <p className="text-xs text-slate-300 mb-1">
+              ⚠️ NeuroScan AI is intended for <strong className="text-slate-400">research and educational purposes only</strong>. 
               It does not constitute a medical diagnosis.
             </p>
             <p className="text-xs text-slate-800">

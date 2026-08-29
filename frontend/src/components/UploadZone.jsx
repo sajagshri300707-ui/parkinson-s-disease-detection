@@ -32,8 +32,8 @@ export default function UploadZone({ accept, onFile, icon = '📁', hint = '', l
 
       <div className="relative text-center">
         <div className="text-5xl mb-4 animate-float inline-block">{icon}</div>
-        <div className="text-lg font-semibold text-slate-900 mb-1 font-display">{label}</div>
-        {subLabel && <div className="text-sm text-slate-600 mb-4">{subLabel}</div>}
+        <div className="text-lg font-semibold text-white mb-1 font-display">{label}</div>
+        {subLabel && <div className="text-sm text-slate-400 mb-4">{subLabel}</div>}
         {hint && (
           <div className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs text-teal-400 mt-2"
             style={{ background: 'rgba(0,212,170,0.08)', border: '1px solid rgba(0,212,170,0.15)' }}>

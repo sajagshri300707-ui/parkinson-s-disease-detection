@@ -3,9 +3,9 @@ import { useEffect, useState } from 'react'
 import { getStatus } from '../api/client'
 
 const TABS = [
-  { to:'/',        icon:'🎙️', label:'Voice'   },
-  { to:'/drawing', icon:'✍️',  label:'Drawing' },
-  { to:'/report',  icon:'📊',  label:'Report'  },
+  { to:'/analyze',         icon:'🎙️', label:'Voice'   },
+  { to:'/analyze/drawing', icon:'✍️',  label:'Drawing' },
+  { to:'/analyze/report',  icon:'📊',  label:'Report'  },
 ]
 
 export default function Navbar() {
@@ -34,7 +34,7 @@ export default function Navbar() {
             🧬
           </div>
           <div>
-            <span className="font-display font-bold text-slate-900 text-[15px] tracking-tight">NeuroScan <span style={{ color:'#00d4aa' }}>AI</span></span>
+            <span className="font-display font-bold text-white text-[15px] tracking-tight">NeuroScan <span style={{ color:'#00d4aa' }}>AI</span></span>
           </div>
         </div>
 
@@ -42,10 +42,10 @@ export default function Navbar() {
         <div className="flex items-center gap-1 p-1 rounded-2xl"
           style={{ background:'rgba(255,255,255,0.15)', border:'1px solid rgba(255,255,255,0.15)' }}>
           {TABS.map(({ to, icon, label }) => (
-            <NavLink key={to} to={to} end={to==='/'}
+            <NavLink key={to} to={to} end={to==='/analyze'}
               className={({ isActive }) =>
                 `flex items-center gap-2 px-5 py-2 rounded-xl text-sm font-medium transition-all duration-200 ${
-                  isActive ? 'text-slate-900' : 'text-slate-600 hover:text-slate-700'
+                  isActive ? 'text-white' : 'text-slate-400 hover:text-slate-300'
                 }`
               }
               style={({ isActive }) => isActive ? {
@@ -64,11 +64,11 @@ export default function Navbar() {
             <span className={`relative inline-flex rounded-full h-2 w-2 ${ready?'bg-emerald-400':'bg-slate-600'}`} />
           </span>
           {ready ? (
-            <span className="text-slate-600">
+            <span className="text-slate-400">
               {modelCount}/3 models <span className="text-teal-600">online</span>
             </span>
           ) : (
-            <span className="text-slate-600">Connecting…</span>
+            <span className="text-slate-400">Connecting…</span>
           )}
         </div>
       </div>

@@ -85,8 +85,8 @@ export default function DiagnosticReport() {
         <div className="w-11 h-11 rounded-2xl flex items-center justify-center text-xl"
           style={{ background:'rgba(0,212,170,0.1)', border:'1px solid rgba(0,212,170,0.2)' }}>📊</div>
         <div>
-          <h2 className="text-xl font-bold text-slate-900 font-display">Diagnostic Report</h2>
-          <p className="text-sm text-slate-600">Weighted fusion of all analysed modalities · AUC-weighted ensemble</p>
+          <h2 className="text-xl font-bold text-white font-display">Diagnostic Report</h2>
+          <p className="text-sm text-slate-400">Weighted fusion of all analysed modalities · AUC-weighted ensemble</p>
         </div>
       </div>
 
@@ -108,15 +108,15 @@ export default function DiagnosticReport() {
                 <span className="text-xl">{icon}</span>
                 {done
                   ? <span className="text-xs font-semibold px-2 py-0.5 rounded-full" style={{ background:col+'20', color:col }}>✓ Done</span>
-                  : <span className="text-xs text-slate-600 px-2 py-0.5 rounded-full border border-white/5">Pending</span>
+                  : <span className="text-xs text-slate-400 px-2 py-0.5 rounded-full border border-white/5">Pending</span>
                 }
               </div>
-              <div className="text-sm font-semibold text-slate-900 font-display">{label}</div>
-              <div className="text-[10px] text-slate-600 mt-0.5 mb-2">{desc}</div>
+              <div className="text-sm font-semibold text-white font-display">{label}</div>
+              <div className="text-[10px] text-slate-400 mt-0.5 mb-2">{desc}</div>
               {done ? (
                 <>
                   <div className="flex justify-between text-xs mb-1">
-                    <span className="text-slate-600">Risk</span>
+                    <span className="text-slate-400">Risk</span>
                     <span className="font-bold" style={{ color:col }}>{pct}%</span>
                   </div>
                   <div className="progress-bar">
@@ -124,7 +124,7 @@ export default function DiagnosticReport() {
                   </div>
                 </>
               ) : (
-                <div className="text-xs text-slate-700 mt-1">Weight: {Math.round(weight*100)}%</div>
+                <div className="text-xs text-slate-300 mt-1">Weight: {Math.round(weight*100)}%</div>
               )}
             </div>
           )
@@ -135,8 +135,8 @@ export default function DiagnosticReport() {
         <div className="rounded-3xl p-16 text-center"
           style={{ background:'rgba(255,255,255,0.15)', border:'2px dashed rgba(255,255,255,0.15)' }}>
           <div className="text-5xl mb-4 animate-float inline-block">📊</div>
-          <div className="text-xl font-semibold text-slate-900 font-display mb-2">No results yet</div>
-          <div className="text-sm text-slate-600">Complete Voice or Drawing analysis first, then come back here.</div>
+          <div className="text-xl font-semibold text-white font-display mb-2">No results yet</div>
+          <div className="text-sm text-slate-400">Complete Voice or Drawing analysis first, then come back here.</div>
         </div>
       )}
 
@@ -173,10 +173,10 @@ export default function DiagnosticReport() {
             <div className="relative">
               <div className="text-5xl mb-4">{lCfg.icon}</div>
               <h3 className="text-3xl font-bold font-display mb-2" style={{ color:lCfg.color }}>{lCfg.text}</h3>
-              <p className="text-slate-600 text-sm mb-2">
+              <p className="text-slate-400 text-sm mb-2">
                 Based on {r.n_modalities} modalit{r.n_modalities===1?'y':'ies'}
               </p>
-              <p className="text-slate-600 text-xs mb-8 max-w-lg mx-auto">
+              <p className="text-slate-400 text-xs mb-8 max-w-lg mx-auto">
                 {AGREEMENT_TEXT[r.agreement] ?? r.agreement.replace(/_/g,' ')}
               </p>
               <div className="flex justify-center">
@@ -185,7 +185,7 @@ export default function DiagnosticReport() {
               {/* Fused score bar */}
               <div className="max-w-xs mx-auto mt-5">
                 <div className="flex justify-between text-xs mb-1.5">
-                  <span className="text-slate-600">Combined risk</span>
+                  <span className="text-slate-400">Combined risk</span>
                   <span style={{ color:lCfg.color }}>{fusedPct}%</span>
                 </div>
                 <div className="progress-bar">
@@ -199,7 +199,7 @@ export default function DiagnosticReport() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
             {/* Bar breakdown */}
             <div className="rounded-2xl p-6" style={{ background:'rgba(255,255,255,0.15)', border:'1px solid rgba(255,255,255,0.15)' }}>
-              <h3 className="text-sm font-semibold text-slate-900 font-display mb-5">📊 Modality Risk Breakdown</h3>
+              <h3 className="text-sm font-semibold text-white font-display mb-5">📊 Modality Risk Breakdown</h3>
               <ResponsiveContainer width="100%" height={210}>
                 <BarChart data={barData} margin={{ top:5, right:10, bottom:30, left:-10 }}>
                   <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.15)" vertical={false} />
@@ -224,9 +224,9 @@ export default function DiagnosticReport() {
                   return (
                     <div key={k}>
                       <div className="flex justify-between text-sm mb-1.5">
-                        <span className="text-slate-700 flex items-center gap-2 text-xs">
+                        <span className="text-slate-300 flex items-center gap-2 text-xs">
                           {META[k]?.icon} {META[k]?.label}
-                          <span className="text-slate-700">· {Math.round(w*100)}% weight</span>
+                          <span className="text-slate-300">· {Math.round(w*100)}% weight</span>
                         </span>
                         <span className="font-bold font-display text-sm" style={{ color:col }}>{pct}%</span>
                       </div>
@@ -242,7 +242,7 @@ export default function DiagnosticReport() {
             {/* Radar */}
             {radarData.length >= 2 ? (
               <div className="rounded-2xl p-6" style={{ background:'rgba(255,255,255,0.15)', border:'1px solid rgba(255,255,255,0.15)' }}>
-                <h3 className="text-sm font-semibold text-slate-900 font-display mb-4">🕸️ Modality Risk Radar</h3>
+                <h3 className="text-sm font-semibold text-white font-display mb-4">🕸️ Modality Risk Radar</h3>
                 <ResponsiveContainer width="100%" height={240}>
                   <RadarChart data={radarData} margin={{ top:10, right:30, bottom:10, left:30 }}>
                     <PolarGrid stroke="rgba(255,255,255,0.15)" />
@@ -260,7 +260,7 @@ export default function DiagnosticReport() {
                 style={{ background:'rgba(255,255,255,0.15)', border:'1px solid rgba(255,255,255,0.15)' }}>
                 <div>
                   <div className="text-3xl mb-3">🕸️</div>
-                  <div className="text-sm text-slate-600">Radar requires 2+ modalities</div>
+                  <div className="text-sm text-slate-400">Radar requires 2+ modalities</div>
                 </div>
               </div>
             )}
@@ -271,7 +271,7 @@ export default function DiagnosticReport() {
             {/* Weight distribution donut */}
             {weightData.length > 0 && (
               <div className="rounded-2xl p-6" style={{ background:'rgba(255,255,255,0.15)', border:'1px solid rgba(255,255,255,0.15)' }}>
-                <h3 className="text-sm font-semibold text-slate-900 font-display mb-4">⚖️ Modality Weight Distribution</h3>
+                <h3 className="text-sm font-semibold text-white font-display mb-4">⚖️ Modality Weight Distribution</h3>
                 <div className="flex items-center gap-6">
                   <PieChart width={160} height={160}>
                     <Pie data={weightData} cx={75} cy={75} innerRadius={45} outerRadius={70}
@@ -285,13 +285,13 @@ export default function DiagnosticReport() {
                     {weightData.map(({ name, value, color }) => (
                       <div key={name} className="flex items-center gap-2">
                         <span className="w-2.5 h-2.5 rounded-full flex-shrink-0" style={{ background:color }} />
-                        <span className="text-xs text-slate-600">{name}</span>
+                        <span className="text-xs text-slate-400">{name}</span>
                         <span className="text-xs font-semibold ml-auto" style={{ color }}>{value}%</span>
                       </div>
                     ))}
                   </div>
                 </div>
-                <div className="mt-4 p-3 rounded-xl text-xs text-slate-600"
+                <div className="mt-4 p-3 rounded-xl text-xs text-slate-400"
                   style={{ background:'rgba(255,255,255,0.15)', border:'1px solid rgba(255,255,255,0.15)' }}>
                   Weights are normalized from validation-set AUC scores: Voice 0.904 · Tablet ~0.95 · Wave 0.811 · Spiral 0.772
                 </div>
@@ -300,47 +300,47 @@ export default function DiagnosticReport() {
 
             {/* Clinical recommendation */}
             <div className="rounded-2xl p-6" style={{ background:lCfg.bg, border:`1px solid ${lCfg.border}` }}>
-              <h3 className="text-sm font-semibold text-slate-900 font-display mb-4 flex items-center gap-2">
+              <h3 className="text-sm font-semibold text-white font-display mb-4 flex items-center gap-2">
                 🏥 Clinical Recommendation
               </h3>
               <div className="text-3xl mb-3">{lCfg.icon}</div>
-              <p className="text-sm text-slate-700 leading-relaxed mb-4">{lCfg.rec}</p>
+              <p className="text-sm text-slate-300 leading-relaxed mb-4">{lCfg.rec}</p>
               <div className="flex flex-col gap-2">
                 {r.risk_level === 'high' && (
                   <>
-                    <div className="flex items-start gap-2 text-xs text-slate-600">
+                    <div className="flex items-start gap-2 text-xs text-slate-400">
                       <span className="text-rose-400 mt-0.5">→</span>Neurologist referral
                     </div>
-                    <div className="flex items-start gap-2 text-xs text-slate-600">
+                    <div className="flex items-start gap-2 text-xs text-slate-400">
                       <span className="text-rose-400 mt-0.5">→</span>MRI and DaTscan imaging
                     </div>
-                    <div className="flex items-start gap-2 text-xs text-slate-600">
+                    <div className="flex items-start gap-2 text-xs text-slate-400">
                       <span className="text-rose-400 mt-0.5">→</span>UPDRS motor assessment
                     </div>
                   </>
                 )}
                 {r.risk_level === 'moderate' && (
                   <>
-                    <div className="flex items-start gap-2 text-xs text-slate-600">
+                    <div className="flex items-start gap-2 text-xs text-slate-400">
                       <span className="text-amber-400 mt-0.5">→</span>Follow-up in 3–6 months
                     </div>
-                    <div className="flex items-start gap-2 text-xs text-slate-600">
+                    <div className="flex items-start gap-2 text-xs text-slate-400">
                       <span className="text-amber-400 mt-0.5">→</span>Monitor tremor frequency
                     </div>
                   </>
                 )}
                 {r.risk_level === 'low' && (
                   <>
-                    <div className="flex items-start gap-2 text-xs text-slate-600">
+                    <div className="flex items-start gap-2 text-xs text-slate-400">
                       <span className="text-teal-400 mt-0.5">→</span>Annual routine screening
                     </div>
-                    <div className="flex items-start gap-2 text-xs text-slate-600">
+                    <div className="flex items-start gap-2 text-xs text-slate-400">
                       <span className="text-teal-400 mt-0.5">→</span>Maintain physical activity
                     </div>
                   </>
                 )}
               </div>
-              <div className="mt-4 pt-3 border-t text-[10px] text-slate-700"
+              <div className="mt-4 pt-3 border-t text-[10px] text-slate-300"
                 style={{ borderColor:'rgba(255,255,255,0.15)' }}>
                 ⚠️ This AI assessment is for research use only and must not replace clinical judgment.
               </div>
@@ -350,13 +350,13 @@ export default function DiagnosticReport() {
           {/* Regenerate button */}
           <div className="text-center">
             <button onClick={() => setFusedResult(null)}
-              className="px-6 py-2.5 rounded-xl text-sm text-slate-600 hover:text-slate-700 transition-all"
+              className="px-6 py-2.5 rounded-xl text-sm text-slate-400 hover:text-slate-300 transition-all"
               style={{ border:'1px solid rgba(255,255,255,0.15)' }}>
               ↩ Regenerate Report
             </button>
           </div>
 
-          <p className="text-xs text-slate-700 text-center py-2">
+          <p className="text-xs text-slate-300 text-center py-2">
             ⚠️ For research and educational use only — not a substitute for clinical diagnosis.
           </p>
         </div>

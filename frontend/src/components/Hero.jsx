@@ -45,12 +45,12 @@ export default function Hero() {
       {/* Title */}
       <h1 className="font-display font-bold leading-tight tracking-tight mb-5"
         style={{ fontSize:'clamp(2rem,5vw,3.6rem)' }}>
-        <span className="gradient-text-slate-900">Parkinson's Disease</span>
+        <span className="gradient-text-white">Parkinson's Disease</span>
         <br />
-        <span className="text-slate-900">Detection System</span>
+        <span className="text-white">Detection System</span>
       </h1>
 
-      <p className="text-slate-600 max-w-2xl leading-relaxed mb-10" style={{ fontSize:'1rem' }}>
+      <p className="text-slate-400 max-w-2xl leading-relaxed mb-10" style={{ fontSize:'1rem' }}>
         Upload a voice recording, hand-drawn spiral, wave, or tablet data.
         Clinical biomarkers are extracted by trained ML models and fused into a comprehensive diagnostic report.
       </p>
@@ -61,7 +61,7 @@ export default function Hero() {
           <div key={key}
             className="glass glass-hover rounded-2xl px-6 py-4 text-center cursor-default"
             style={{ minWidth:90 }}>
-            <div className="font-display text-2xl font-bold text-slate-900">
+            <div className="font-display text-2xl font-bold text-white">
               {acc ? (acc[key] != null ? `${counts[key] ?? acc[key]}%` : 'N/A') : '—'}
             </div>
             <div className="text-[10px] uppercase tracking-widest font-semibold mt-1"
@@ -80,8 +80,8 @@ export default function Hero() {
 
         {/* Biomarkers count badge */}
         <div className="glass rounded-2xl px-6 py-4 text-center" style={{ minWidth:90 }}>
-          <div className="font-display text-2xl font-bold text-slate-900">752</div>
-          <div className="text-[10px] uppercase tracking-widest font-semibold mt-1 text-slate-600">Biomarkers</div>
+          <div className="font-display text-2xl font-bold text-white">752</div>
+          <div className="text-[10px] uppercase tracking-widest font-semibold mt-1 text-slate-400">Biomarkers</div>
         </div>
       </div>
     </div>
