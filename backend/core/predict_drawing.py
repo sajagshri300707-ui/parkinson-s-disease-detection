@@ -1,4 +1,12 @@
-"""Drawing (spiral / wave) prediction — extracted from app.py."""
+"""
+Drawing (spiral / wave) prediction — extracted from app.py.
+
+Deep Learning Model Architecture:
+- Frozen EfficientNetB0 backbone (pretrained on ImageNet)
+- Trainable classifier head: 1,281 parameters
+- Input: 224×224 RGB images with adaptive preprocessing
+- Output: Binary classification (Parkinson's vs Healthy)
+"""
 import io
 import numpy as np
 import cv2

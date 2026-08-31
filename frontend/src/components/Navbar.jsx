@@ -1,5 +1,6 @@
-import { NavLink } from 'react-router-dom'
+import { NavLink, useNavigate } from 'react-router-dom'
 import { useEffect, useState } from 'react'
+import { useAuth } from '../context/AuthContext'
 import { getStatus } from '../api/client'
 
 const TABS = [
@@ -9,6 +10,8 @@ const TABS = [
 ]
 
 export default function Navbar() {
+  const navigate = useNavigate()
+  const { user, signOut } = useAuth()
   const [status, setStatus] = useState(null)
   const [ready,  setReady]  = useState(false)
 
@@ -17,6 +20,11 @@ export default function Navbar() {
       .then(r => { setStatus(r.data); setReady(true) })
       .catch(() => setReady(false))
   }, [])
+
+  const handleSignOut = async () => {
+    await signOut()
+    navigate('/login')
+  }
 
   const modelCount = status
     ? [status.speech_ready, status.hog_ready, status.drawing_ready].filter(Boolean).length
@@ -58,17 +66,33 @@ export default function Navbar() {
         </div>
 
         {/* Status */}
-        <div className="flex items-center gap-2 text-xs">
-          <span className="relative flex h-2 w-2">
-            <span className={`absolute inline-flex h-full w-full rounded-full opacity-50 ${ready?'animate-ping bg-emerald-400':'bg-slate-600'}`} />
-            <span className={`relative inline-flex rounded-full h-2 w-2 ${ready?'bg-emerald-400':'bg-slate-600'}`} />
-          </span>
-          {ready ? (
-            <span className="text-slate-400">
-              {modelCount}/3 models <span className="text-teal-600">online</span>
+        <div className="flex items-center gap-4">
+          <div className="flex items-center gap-2 text-xs">
+            <span className="relative flex h-2 w-2">
+              <span className={`absolute inline-flex h-full w-full rounded-full opacity-50 ${ready?'animate-ping bg-emerald-400':'bg-slate-600'}`} />
+              <span className={`relative inline-flex rounded-full h-2 w-2 ${ready?'bg-emerald-400':'bg-slate-600'}`} />
             </span>
-          ) : (
-            <span className="text-slate-400">Connecting…</span>
+            {ready ? (
+              <span className="text-slate-400">
+                {modelCount}/3 models <span className="text-teal-600">online</span>
+              </span>
+            ) : (
+              <span className="text-slate-400">Connecting…</span>
+            )}
+          </div>
+
+          {/* User Menu */}
+          {user && (
+            <div className="flex items-center gap-3 pl-3 border-l" style={{ borderColor: 'rgba(255,255,255,0.15)' }}>
+              <span className="text-xs text-slate-400">{user.email}</span>
+              <button
+                onClick={handleSignOut}
+                className="text-xs text-slate-400 hover:text-white transition-colors px-3 py-1.5 rounded-lg"
+                style={{ background: 'rgba(255,255,255,0.05)' }}
+              >
+                Sign Out
+              </button>
+            </div>
           )}
         </div>
       </div>

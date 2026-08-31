@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>NeuroScan AI - Auth Test</title>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        body { font-family: system-ui; padding: 20px; background: #0f172a; color: white; }
+        .container { max-width: 600px; margin: 0 auto; }
+        .test-result { padding: 10px; margin: 10px 0; border-radius: 8px; }
+        .success { background: #064e3b; border: 1px solid #10b981; }
+        .error { background: #7f1d1d; border: 1px solid #ef4444; }
+        .info { background: #1e3a8a; border: 1px solid #3b82f6; }
+        button { padding: 10px 20px; margin: 5px; border-radius: 8px; border: none; cursor: pointer; }
+        .btn-primary { background: #3b82f6; color: white; }
+        .btn-secondary { background: #6b7280; color: white; }
+        input { padding: 8px; margin: 5px; border-radius: 4px; border: 1px solid #374151; background: #1f2937; color: white; width: 200px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🧬 NeuroScan AI - Authentication Test</h1>
+        
+        <div class="info test-result">
+            <strong>Testing your Supabase integration...</strong>
+        </div>
+
+        <h3>Test 1: Invalid Login (Should Fail)</h3>
+        <button class="btn-primary" onclick="testInvalidLogin()">
+            Test Fake Email/Password
+        </button>
+        <div id="test1-result"></div>
+
+        <h3>Test 2: Create Test Account</h3>
+        <input type="email" id="test-email" placeholder="test@example.com" value="test@neuroscan.ai">
+        <input type="password" id="test-password" placeholder="password" value="test123456">
+        <br>
+        <button class="btn-primary" onclick="testSignup()">Create Account</button>
+        <button class="btn-secondary" onclick="testLogin()">Login with Above</button>
+        <div id="test2-result"></div>
+
+        <h3>Test 3: Current Session</h3>
+        <button class="btn-primary" onclick="checkSession()">Check Current User</button>
+        <button class="btn-secondary" onclick="signOut()">Sign Out</button>
+        <div id="test3-result"></div>
+
+        <h3>Test 4: Database Connection</h3>
+        <button class="btn-primary" onclick="testDatabase()">Test Database Access</button>
+        <div id="test4-result"></div>
+    </div>
+
+    <script>
+        // Initialize Supabase
+        const supabaseUrl = 'https://kqsifnnbfynjgxfglthn.supabase.co'
+        const supabaseKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imtxc2lmbm5iZnluamd4ZmdsdGhuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODgxMDYxNjAsImV4cCI6MjEwMzY4MjE2MH0.4gLXMZ29dYn78Dz3Z1LdlITx6gfD-b-O3kMUp7YJKvY'
+        const supabase = window.supabase.createClient(supabaseUrl, supabaseKey)
+
+        function showResult(elementId, message, isError = false) {
+            const element = document.getElementById(elementId)
+            element.innerHTML = `<div class="test-result ${isError ? 'error' : 'success'}">${message}</div>`
+        }
+
+        async function testInvalidLogin() {
+            showResult('test1-result', '⏳ Testing invalid credentials...', false)
+            
+            try {
+                const { data, error } = await supabase.auth.signInWithPassword({
+                    email: 'fake@nonexistent.com',
+                    password: 'wrongpassword'
+                })
+                
+                if (error) {
+                    showResult('test1-result', `✅ Expected Error: ${error.message}`, false)
+                } else {
+                    showResult('test1-result', `❌ Unexpected Success: This should have failed!`, true)
+                }
+            } catch (e) {
+                showResult('test1-result', `✅ Caught Error: ${e.message}`, false)
+            }
+        }
+
+        async function testSignup() {
+            const email = document.getElementById('test-email').value
+            const password = document.getElementById('test-password').value
+            
+            showResult('test2-result', '⏳ Creating account...', false)
+            
+            try {
+                const { data, error } = await supabase.auth.signUp({
+                    email: email,
+                    password: password
+                })
+                
+                if (error) {
+                    showResult('test2-result', `❌ Signup Error: ${error.message}`, true)
+                } else {
+                    showResult('test2-result', `✅ Account Created! User ID: ${data.user?.id}`, false)
+                }
+            } catch (e) {
+                showResult('test2-result', `❌ Exception: ${e.message}`, true)
+            }
+        }
+
+        async function testLogin() {
+            const email = document.getElementById('test-email').value
+            const password = document.getElementById('test-password').value
+            
+            showResult('test2-result', '⏳ Logging in...', false)
+            
+            try {
+                const { data, error } = await supabase.auth.signInWithPassword({
+                    email: email,
+                    password: password
+                })
+                
+                if (error) {
+                    showResult('test2-result', `❌ Login Error: ${error.message}`, true)
+                } else {
+                    showResult('test2-result', `✅ Login Success! Welcome ${data.user?.email}`, false)
+                }
+            } catch (e) {
+                showResult('test2-result', `❌ Exception: ${e.message}`, true)
+            }
+        }
+
+        async function checkSession() {
+            showResult('test3-result', '⏳ Checking session...', false)
+            
+            try {
+                const { data: { user }, error } = await supabase.auth.getUser()
+                
+                if (error) {
+                    showResult('test3-result', `❌ Session Error: ${error.message}`, true)
+                } else if (user) {
+                    showResult('test3-result', `✅ Logged in as: ${user.email} (ID: ${user.id})`, false)
+                } else {
+                    showResult('test3-result', `ℹ️ No active session`, false)
+                }
+            } catch (e) {
+                showResult('test3-result', `❌ Exception: ${e.message}`, true)
+            }
+        }
+
+        async function signOut() {
+            showResult('test3-result', '⏳ Signing out...', false)
+            
+            try {
+                const { error } = await supabase.auth.signOut()
+                
+                if (error) {
+                    showResult('test3-result', `❌ Signout Error: ${error.message}`, true)
+                } else {
+                    showResult('test3-result', `✅ Signed out successfully`, false)
+                }
+            } catch (e) {
+                showResult('test3-result', `❌ Exception: ${e.message}`, true)
+            }
+        }
+
+        async function testDatabase() {
+            showResult('test4-result', '⏳ Testing database access...', false)
+            
+            try {
+                // Test if we can read from profiles table
+                const { data, error } = await supabase
+                    .from('profiles')
+                    .select('count(*)')
+                    .limit(1)
+                
+                if (error) {
+                    showResult('test4-result', `❌ Database Error: ${error.message}`, true)
+                } else {
+                    showResult('test4-result', `✅ Database accessible! Tables are working.`, false)
+                }
+            } catch (e) {
+                showResult('test4-result', `❌ Exception: ${e.message}`, true)
+            }
+        }
+
+        // Auto-check session on load
+        window.onload = checkSession
+    </script>
+</body>
+</html>

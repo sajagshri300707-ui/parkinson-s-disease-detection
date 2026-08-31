@@ -1,6 +1,8 @@
 import { useState, useRef, useEffect } from 'react'
 import { useResults } from '../context/ResultsContext'
+import { useAuth } from '../context/AuthContext'
 import { analyseVoice } from '../api/client'
+import { saveTestResult } from '../lib/database'
 import UploadZone from '../components/UploadZone'
 import Spinner from '../components/Spinner'
 import Gauge from '../components/Gauge'
@@ -84,8 +86,11 @@ const RadarTick = ({ payload, x, y, textAnchor }) => (
 
 export default function VoiceAnalysis() {
   const { voiceResult, setVoiceResult } = useResults()
+  const { user } = useAuth()
   const [loading,  setLoading]  = useState(false)
+  const [saving, setSaving] = useState(false)
   const [error,    setError]    = useState(null)
+  const [saveSuccess, setSaveSuccess] = useState(false)
   const [audioUrl, setAudioUrl] = useState(null)
   const [file,     setFile]     = useState(null)
 
@@ -96,10 +101,34 @@ export default function VoiceAnalysis() {
 
   async function handleAnalyse() {
     if (!file) return
-    setLoading(true); setError(null)
+    setLoading(true); setError(null); setSaveSuccess(false)
     try {
       const { data } = await analyseVoice(file)
       setVoiceResult(data)
+
+      // Save to database if user is authenticated
+      if (user) {
+        setSaving(true)
+        const { error: saveError } = await saveTestResult({
+          test_type: 'voice',
+          risk: data.risk,
+          band: data.risk >= 0.65 ? 'high' : data.risk >= 0.45 ? 'borderline' : 'low',
+          label: data.risk >= 0.5 ? 'parkinson' : 'healthy',
+          raw_prob: data.raw_prob || data.risk,
+          features: data.biomarkers,
+          result_data: data,
+          test_duration_seconds: data.duration || null,
+          file_size_bytes: file.size
+        })
+
+        if (saveError) {
+          console.error('Error saving to database:', saveError)
+        } else {
+          setSaveSuccess(true)
+          setTimeout(() => setSaveSuccess(false), 3000) // Hide success message after 3s
+        }
+        setSaving(false)
+      }
     } catch (e) {
       setError(e.response?.data?.detail || e.message)
     } finally { setLoading(false) }
@@ -154,17 +183,32 @@ export default function VoiceAnalysis() {
           <p className="text-xs font-semibold uppercase tracking-widest text-slate-400 mb-3">🎵 {file.name}</p>
           <audio controls src={audioUrl} className="w-full mb-4" />
           <div className="flex gap-3">
-            <button onClick={handleAnalyse} disabled={loading}
+            <button onClick={handleAnalyse} disabled={loading || saving}
               className="flex-1 py-3.5 rounded-xl text-sm font-bold tracking-wide transition-all disabled:opacity-40 relative overflow-hidden group"
               style={{ border:'1px solid rgba(0,212,170,0.4)', color:'#00d4aa' }}>
               <span className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity"
                 style={{ background:'rgba(0,212,170,0.08)' }} />
-              <span className="relative">{loading ? '⏳ Extracting biomarkers…' : '🔬 Analyse Voice Biomarkers'}</span>
+              <span className="relative">
+                {loading ? '⏳ Extracting biomarkers…' : saving ? '💾 Saving to database…' : '🔬 Analyse Voice Biomarkers'}
+              </span>
             </button>
-            <button onClick={() => { setFile(null); setAudioUrl(null); setVoiceResult(null) }}
+            <button onClick={() => { setFile(null); setAudioUrl(null); setVoiceResult(null); setSaveSuccess(false) }}
               className="px-5 py-3.5 rounded-xl text-sm text-slate-400 hover:text-white transition-all"
               style={{ border:'1px solid rgba(255,255,255,0.15)' }}>Clear</button>
           </div>
+
+          {/* Save Success Message */}
+          {saveSuccess && (
+            <div className="mt-3 p-3 rounded-lg bg-teal-500/10 border border-teal-500/20 text-teal-400 text-sm text-center animate-fade-in">
+              ✅ Test result saved to your profile successfully!
+            </div>
+          )}
+
+          {user && voiceResult && (
+            <div className="mt-2 text-xs text-slate-500 text-center">
+              💾 Results are automatically saved to your account
+            </div>
+          )}
         </div>
       )}
 

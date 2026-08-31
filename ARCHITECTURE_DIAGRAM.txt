@@ -1,0 +1,120 @@
+╔══════════════════════════════════════════════════════════════════════════╗
+║                    FROZEN BACKBONE ARCHITECTURE                          ║
+║              EfficientNetB0 for Parkinson's Detection                    ║
+╚══════════════════════════════════════════════════════════════════════════╝
+
+┌────────────────────────────────────────────────────────────────────────┐
+│                          INPUT LAYER                                   │
+│                        (224 × 224 × 3)                                 │
+│                    RGB Drawing Image                                   │
+└────────────────────────────────────────────────────────────────────────┘
+                                 │
+                                 ▼
+┌────────────────────────────────────────────────────────────────────────┐
+│                   EFFICIENTNET PREPROCESSING                           │
+│              Standardization & Normalization                           │
+│                 (Mean/Std from ImageNet)                               │
+└────────────────────────────────────────────────────────────────────────┘
+                                 │
+                                 ▼
+╔════════════════════════════════════════════════════════════════════════╗
+║                    EFFICIENTNETB0 BACKBONE                             ║
+║                         ❄️  FROZEN  ❄️                                ║
+║────────────────────────────────────────────────────────────────────────║
+║  • Pretrained on ImageNet (1.2M images, 1000 classes)                 ║
+║  • 236 convolutional layers                                            ║
+║  • Mobile Inverted Bottleneck Convolution (MBConv)                     ║
+║  • Compound scaling: depth, width, resolution                          ║
+║  • Parameters: ~4,000,000 (ALL FROZEN)                                 ║
+║  • Output: 7 × 7 × 1280 feature maps                                   ║
+╚════════════════════════════════════════════════════════════════════════╝
+                                 │
+                                 ▼
+┌────────────────────────────────────────────────────────────────────────┐
+│              GLOBAL AVERAGE POOLING 2D                                 │
+│         Reduces 7×7×1280 → 1280 features                               │
+│               Parameters: 0                                            │
+└────────────────────────────────────────────────────────────────────────┘
+                                 │
+                                 ▼
+┌────────────────────────────────────────────────────────────────────────┐
+│                     DROPOUT LAYER                                      │
+│                   Rate: 0.5 (50%)                                      │
+│         Regularization to prevent overfitting                          │
+│               Parameters: 0                                            │
+└────────────────────────────────────────────────────────────────────────┘
+                                 │
+                                 ▼
+╔════════════════════════════════════════════════════════════════════════╗
+║                    DENSE CLASSIFIER LAYER                              ║
+║                      🔥 TRAINABLE 🔥                                   ║
+║────────────────────────────────────────────────────────────────────────║
+║  • Input: 1280 features                                                ║
+║  • Output: 1 neuron (sigmoid activation)                               ║
+║  • Weights: 1280 × 1 = 1,280 parameters                                ║
+║  • Bias: 1 parameter                                                   ║
+║  • TOTAL: 1,281 TRAINABLE PARAMETERS                                   ║
+╚════════════════════════════════════════════════════════════════════════╝
+                                 │
+                                 ▼
+┌────────────────────────────────────────────────────────────────────────┐
+│                     SIGMOID ACTIVATION                                 │
+│            Outputs probability: [0.0 - 1.0]                            │
+│        < 0.5: Healthy  |  ≥ 0.5: Parkinson's                          │
+└────────────────────────────────────────────────────────────────────────┘
+                                 │
+                                 ▼
+┌────────────────────────────────────────────────────────────────────────┐
+│                        OUTPUT LAYER                                    │
+│                   Risk Score (0.0 - 1.0)                               │
+│                                                                        │
+│   Confidence Bands:                                                    │
+│   • Low Risk:       ≤ 0.38                                             │
+│   • Borderline:    0.38 - 0.58                                         │
+│   • High Risk:      ≥ 0.58                                             │
+└────────────────────────────────────────────────────────────────────────┘
+
+╔══════════════════════════════════════════════════════════════════════════╗
+║                        PARAMETER SUMMARY                                 ║
+╠══════════════════════════════════════════════════════════════════════════╣
+║  Total Parameters:           ~4,001,281                                  ║
+║  Trainable Parameters:            1,281  ⚡                               ║
+║  Non-trainable Parameters:   ~4,000,000  ❄️                              ║
+║                                                                          ║
+║  Training Speed:    FAST (only 1,281 params to optimize)                ║
+║  Overfitting Risk:  LOW (minimal parameters)                             ║
+║  Memory Usage:      LOW (~500 MB during training)                        ║
+║  Inference Speed:   FAST (~50-100ms per image)                           ║
+╚══════════════════════════════════════════════════════════════════════════╝
+
+╔══════════════════════════════════════════════════════════════════════════╗
+║                    ADAPTIVE PREPROCESSING PIPELINE                       ║
+║                   (Applied before model inference)                       ║
+╠══════════════════════════════════════════════════════════════════════════╣
+║  1. Convert to Grayscale                                                 ║
+║  2. Resize to 256×256                                                    ║
+║  3. Apply Black-Hat Morphological Filter (51×51 ellipse kernel)          ║
+║  4. Normalize intensities (0-255 range)                                  ║
+║  5. Invert (white background, black strokes)                             ║
+║  6. Resize to 224×224                                                    ║
+║  7. Convert to 3-channel RGB                                             ║
+║                                                                          ║
+║  Purpose: Eliminate domain shift from varied lighting and ink types      ║
+╚══════════════════════════════════════════════════════════════════════════╝
+
+╔══════════════════════════════════════════════════════════════════════════╗
+║                          KEY FEATURES                                    ║
+╠══════════════════════════════════════════════════════════════════════════╣
+║  ✓ Transfer Learning: Pretrained ImageNet features                      ║
+║  ✓ Frozen Backbone: Fast training, low overfitting                       ║
+║  ✓ Minimal Parameters: Only 1,281 trainable (0.03% of total)            ║
+║  ✓ Adaptive Preprocessing: Handles lighting variations                   ║
+║  ✓ Data Augmentation: Flip, brightness, crop during training            ║
+║  ✓ Grouped K-Fold CV: Subject-level splits (no data leakage)            ║
+║  ✓ Production Ready: Fast inference, low memory                          ║
+╚══════════════════════════════════════════════════════════════════════════╝
+
+Legend:
+  ❄️  = Frozen (not trained)
+  🔥 = Trainable (optimized during training)
+  ⚡ = Fast/Efficient

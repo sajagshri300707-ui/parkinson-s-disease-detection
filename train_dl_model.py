@@ -62,20 +62,52 @@ def get_files_and_labels(modality):
     return np.array(filepaths), np.array(labels), np.array(subject_ids)
 
 def build_model():
-    base_model = applications.EfficientNetB0(weights='imagenet', include_top=False, input_shape=(*IMG_SIZE, 3))
+    """
+    Build EfficientNetB0 model with frozen backbone.
+    Only the classification head (1281 parameters) is trainable:
+    - GlobalAveragePooling2D: 0 params
+    - Dropout: 0 params  
+    - Dense(1): 1280 weights + 1 bias = 1281 trainable params
+    """
+    base_model = applications.EfficientNetB0(
+        weights='imagenet', 
+        include_top=False, 
+        input_shape=(*IMG_SIZE, 3)
+    )
     
-    # Freeze all layers of the backbone
+    # Freeze all layers of the backbone (transfer learning with frozen features)
     base_model.trainable = False
+    
+    # Verify frozen backbone
+    print(f"EfficientNetB0 backbone layers: {len(base_model.layers)}")
+    print(f"Backbone trainable: {base_model.trainable}")
     
     inputs = tf.keras.Input(shape=(*IMG_SIZE, 3))
     x = applications.efficientnet.preprocess_input(inputs)
+    
+    # Extract features with frozen backbone
     x = base_model(x, training=False)
     
-    x = layers.GlobalAveragePooling2D()(x)
-    x = layers.Dropout(0.5)(x)
-    outputs = layers.Dense(1, activation='sigmoid')(x)
+    # Classification head (only trainable part)
+    x = layers.GlobalAveragePooling2D(name='gap')(x)  # Output: 1280 features
+    x = layers.Dropout(0.5, name='dropout')(x)
+    outputs = layers.Dense(1, activation='sigmoid', name='classifier')(x)  # 1280*1 + 1 = 1281 params
     
-    model = models.Model(inputs, outputs)
+    model = models.Model(inputs, outputs, name='EfficientNetB0_Frozen')
+    
+    # Print parameter summary
+    total_params = model.count_params()
+    trainable_params = sum([tf.size(w).numpy() for w in model.trainable_weights])
+    non_trainable_params = total_params - trainable_params
+    
+    print(f"\n{'='*60}")
+    print(f"Model Architecture Summary:")
+    print(f"{'='*60}")
+    print(f"Total parameters:        {total_params:,}")
+    print(f"Trainable parameters:    {trainable_params:,}")
+    print(f"Non-trainable parameters: {non_trainable_params:,}")
+    print(f"{'='*60}\n")
+    
     return model, base_model
 
 def get_dataset(filepaths, labels, augment=False, shuffle=False):
@@ -177,5 +209,17 @@ def run_grouped_kfold(modality, n_splits=5):
     train_final_model(modality, X_files, y)
 
 if __name__ == '__main__':
+    # Display model architecture first
+    print("\n" + "="*60)
+    print("FROZEN BACKBONE ARCHITECTURE VERIFICATION")
+    print("="*60)
+    test_model, _ = build_model()
+    test_model.summary()
+    
+    print("\nLayer-by-layer trainability:")
+    for i, layer in enumerate(test_model.layers):
+        print(f"  [{i}] {layer.name:30s} | Trainable: {layer.trainable} | Params: {layer.count_params():,}")
+    
+    # Run cross-validation and training
     run_grouped_kfold('spiral')
     run_grouped_kfold('wave')

@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>GitHub OAuth Debug - NeuroScan AI</title>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        body { font-family: system-ui; padding: 20px; background: #0f172a; color: white; }
+        .container { max-width: 600px; margin: 0 auto; }
+        .test-result { padding: 15px; margin: 15px 0; border-radius: 8px; }
+        .success { background: #064e3b; border: 1px solid #10b981; }
+        .error { background: #7f1d1d; border: 1px solid #ef4444; }
+        .info { background: #1e3a8a; border: 1px solid #3b82f6; }
+        .warning { background: #92400e; border: 1px solid #f59e0b; }
+        button { 
+            padding: 12px 20px; margin: 10px 5px; border-radius: 8px; border: none; 
+            cursor: pointer; font-size: 14px; font-weight: 500; background: #333; color: white;
+        }
+        button:hover { background: #444; }
+        .debug-info { background: rgba(255,255,255,0.05); padding: 15px; border-radius: 8px; margin: 10px 0; }
+        .step { margin: 10px 0; padding: 10px; background: rgba(255,255,255,0.03); border-radius: 6px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🐛 GitHub OAuth Debug Tool</h1>
+        
+        <div class="info test-result">
+            <strong>Purpose:</strong> This tool will help diagnose exactly why GitHub OAuth isn't working.
+        </div>
+
+        <div class="debug-info">
+            <h3>🔍 Step 1: Test GitHub OAuth Endpoint</h3>
+            <button onclick="testGitHubEndpoint()">Test GitHub Provider Endpoint</button>
+            <div id="endpoint-result"></div>
+        </div>
+
+        <div class="debug-info">
+            <h3>🔗 Step 2: Test Direct GitHub OAuth</h3>
+            <button onclick="testDirectGitHubOAuth()">Try GitHub OAuth (Real)</button>
+            <div id="oauth-result"></div>
+        </div>
+
+        <div class="debug-info">
+            <h3>🌐 Step 3: Manual GitHub URL Test</h3>
+            <p>If above fails, try this direct link:</p>
+            <button onclick="openManualGitHubAuth()">Open Manual GitHub Auth URL</button>
+            <div id="manual-result"></div>
+        </div>
+
+        <div class="debug-info">
+            <h3>⚙️ Step 4: Configuration Checker</h3>
+            <button onclick="checkGitHubConfig()">Check GitHub Configuration</button>
+            <div id="config-result"></div>
+        </div>
+
+        <div class="debug-info">
+            <h3>📋 Current Status</h3>
+            <div id="status-summary"></div>
+        </div>
+
+        <div class="info test-result">
+            <h4>🛠️ If GitHub OAuth Still Fails:</h4>
+            <div class="step">
+                <strong>1. Check GitHub App Settings:</strong><br>
+                <a href="https://github.com/settings/developers" target="_blank" style="color: #60a5fa;">
+                    https://github.com/settings/developers
+                </a>
+            </div>
+            <div class="step">
+                <strong>2. Verify Callback URL is exactly:</strong><br>
+                <code>https://kqsifnnbfynjgxfglthn.supabase.co/auth/v1/callback</code>
+            </div>
+            <div class="step">
+                <strong>3. Check Supabase Provider Settings:</strong><br>
+                <a href="https://supabase.com/dashboard/project/kqsifnnbfynjgxfglthn/auth/providers" target="_blank" style="color: #60a5fa;">
+                    Supabase Providers
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Initialize Supabase
+        const supabaseUrl = 'https://kqsifnnbfynjgxfglthn.supabase.co'
+        const supabaseKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imtxc2lmbm5iZnluamd4ZmdsdGhuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODgxMDYxNjAsImV4cCI6MjEwMzY4MjE2MH0.4gLXMZ29dYn78Dz3Z1LdlITx6gfD-b-O3kMUp7YJKvY'
+        const supabase = window.supabase.createClient(supabaseUrl, supabaseKey)
+
+        let diagnostics = {
+            endpoint: null,
+            oauth: null,
+            manual: null,
+            config: null
+        }
+
+        function updateStatus() {
+            const summary = document.getElementById('status-summary')
+            const tests = Object.keys(diagnostics).length
+            const completed = Object.values(diagnostics).filter(d => d !== null).length
+            const passed = Object.values(diagnostics).filter(d => d === true).length
+            
+            summary.innerHTML = `
+                <div class="test-result ${passed > 0 ? 'success' : completed > 0 ? 'warning' : 'info'}">
+                    <strong>Tests Completed:</strong> ${completed}/${tests}<br>
+                    <strong>Tests Passed:</strong> ${passed}/${tests}<br>
+                    ${passed === tests && tests > 0 ? '✅ GitHub OAuth should be working!' : 
+                      completed > 0 ? '⚠️ Issues detected - see results above' : 
+                      '🔄 Run tests above to diagnose'}
+                </div>
+            `
+        }
+
+        async function testGitHubEndpoint() {
+            const resultEl = document.getElementById('endpoint-result')
+            resultEl.innerHTML = '<div class="info test-result">🔄 Testing GitHub provider endpoint...</div>'
+            
+            try {
+                const response = await fetch(`${supabaseUrl}/auth/v1/authorize?provider=github`, {
+                    method: 'HEAD',
+                    mode: 'no-cors'
+                })
+                
+                // Since we're using no-cors, we can't read the response status
+                // But if no error is thrown, the endpoint exists
+                resultEl.innerHTML = '<div class="success test-result">✅ GitHub endpoint responds (provider likely configured)</div>'
+                diagnostics.endpoint = true
+                
+            } catch (error) {
+                resultEl.innerHTML = `<div class="error test-result">❌ GitHub endpoint error: ${error.message}</div>`
+                diagnostics.endpoint = false
+            }
+            
+            updateStatus()
+        }
+
+        async function testDirectGitHubOAuth() {
+            const resultEl = document.getElementById('oauth-result')
+            resultEl.innerHTML = '<div class="info test-result">🔄 Testing GitHub OAuth through Supabase client...</div>'
+            
+            try {
+                const { data, error } = await supabase.auth.signInWithOAuth({
+                    provider: 'github',
+                    options: {
+                        redirectTo: window.location.href
+                    }
+                })
+                
+                if (error) {
+                    resultEl.innerHTML = `
+                        <div class="error test-result">
+                            ❌ GitHub OAuth Error: ${error.message}<br>
+                            <strong>Common causes:</strong><br>
+                            • GitHub provider not enabled in Supabase<br>
+                            • Invalid Client ID or Secret<br>
+                            • Wrong callback URL in GitHub app
+                        </div>
+                    `
+                    diagnostics.oauth = false
+                } else {
+                    resultEl.innerHTML = '<div class="success test-result">✅ GitHub OAuth initiated successfully - redirecting...</div>'
+                    diagnostics.oauth = true
+                }
+            } catch (error) {
+                resultEl.innerHTML = `<div class="error test-result">❌ GitHub OAuth exception: ${error.message}</div>`
+                diagnostics.oauth = false
+            }
+            
+            updateStatus()
+        }
+
+        function openManualGitHubAuth() {
+            const resultEl = document.getElementById('manual-result')
+            const manualUrl = `${supabaseUrl}/auth/v1/authorize?provider=github&redirect_to=${encodeURIComponent(window.location.href)}`
+            
+            resultEl.innerHTML = `
+                <div class="info test-result">
+                    🔄 Opening manual GitHub auth URL...<br>
+                    <small>URL: ${manualUrl}</small>
+                </div>
+            `
+            
+            window.open(manualUrl, '_blank')
+            
+            setTimeout(() => {
+                resultEl.innerHTML = `
+                    <div class="warning test-result">
+                        ⚠️ Manual URL opened. What happened?<br>
+                        ✅ <strong>Success:</strong> GitHub login page opened<br>
+                        ❌ <strong>Failure:</strong> Error page or nothing happened
+                    </div>
+                `
+            }, 2000)
+            
+            diagnostics.manual = null // User needs to report result
+            updateStatus()
+        }
+
+        async function checkGitHubConfig() {
+            const resultEl = document.getElementById('config-result')
+            resultEl.innerHTML = '<div class="info test-result">🔄 Checking GitHub configuration...</div>'
+            
+            const issues = []
+            const checks = []
+            
+            // Check 1: Can we reach Supabase auth endpoint
+            try {
+                const authCheck = await fetch(`${supabaseUrl}/auth/v1/settings`, {
+                    headers: {
+                        'apikey': supabaseKey
+                    }
+                })
+                checks.push('✅ Supabase auth endpoint accessible')
+            } catch (e) {
+                issues.push('❌ Cannot reach Supabase auth endpoint')
+            }
+            
+            // Check 2: Test if GitHub is in the providers list
+            try {
+                const providersResponse = await fetch(`${supabaseUrl}/auth/v1/settings`, {
+                    headers: {
+                        'apikey': supabaseKey
+                    }
+                })
+                
+                if (providersResponse.ok) {
+                    checks.push('✅ Auth settings accessible')
+                } else {
+                    issues.push('❌ Cannot access auth settings')
+                }
+            } catch (e) {
+                issues.push('❌ Error accessing provider settings')
+            }
+            
+            const result = [
+                ...checks,
+                ...issues,
+                '',
+                '<strong>Manual verification needed:</strong>',
+                '1. Check GitHub app callback URL',
+                '2. Verify Client ID and Secret in Supabase',
+                '3. Ensure GitHub provider is enabled'
+            ].join('<br>')
+            
+            resultEl.innerHTML = `
+                <div class="test-result ${issues.length === 0 ? 'success' : 'warning'}">
+                    ${result}
+                </div>
+            `
+            
+            diagnostics.config = issues.length === 0
+            updateStatus()
+        }
+
+        // Auto-run initial test
+        window.addEventListener('load', () => {
+            updateStatus()
+            
+            // Check if we're coming back from OAuth
+            const urlParams = new URLSearchParams(window.location.search)
+            const hashParams = new URLSearchParams(window.location.hash.substring(1))
+            
+            if (hashParams.get('access_token') || urlParams.get('code')) {
+                document.getElementById('oauth-result').innerHTML = 
+                    '<div class="success test-result">🎉 GitHub OAuth callback detected! Login was successful.</div>'
+                diagnostics.oauth = true
+                diagnostics.manual = true
+                updateStatus()
+            }
+        })
+    </script>
+</body>
+</html>

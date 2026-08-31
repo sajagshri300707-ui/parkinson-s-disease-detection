@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Complete Auth Test - NeuroScan AI</title>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        body { font-family: system-ui; padding: 20px; background: #0f172a; color: white; }
+        .container { max-width: 700px; margin: 0 auto; }
+        .test-section { margin: 20px 0; padding: 20px; background: rgba(255,255,255,0.05); border-radius: 12px; }
+        .test-result { padding: 12px; margin: 10px 0; border-radius: 8px; }
+        .success { background: #064e3b; border: 1px solid #10b981; }
+        .error { background: #7f1d1d; border: 1px solid #ef4444; }
+        .info { background: #1e3a8a; border: 1px solid #3b82f6; }
+        .warning { background: #92400e; border: 1px solid #f59e0b; }
+        button { 
+            padding: 12px 20px; margin: 5px; border-radius: 8px; border: none; 
+            cursor: pointer; font-size: 14px; font-weight: 500;
+        }
+        .btn-google { background: #4285f4; color: white; }
+        .btn-github { background: #333; color: white; }
+        .btn-test { background: #059669; color: white; }
+        .btn-secondary { background: #6b7280; color: white; }
+        .status-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        .provider-status { padding: 15px; border-radius: 8px; background: rgba(255,255,255,0.03); }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔐 Complete OAuth Authentication Test</h1>
+        
+        <div class="test-section">
+            <h3>🎯 Your OAuth Setup Status</h3>
+            <div id="setup-status" class="status-grid"></div>
+            <button class="btn-test" onclick="checkOAuthSetup()">Check OAuth Configuration</button>
+        </div>
+
+        <div class="test-section">
+            <h3>🧪 Test OAuth Providers</h3>
+            <div id="oauth-results"></div>
+            
+            <div style="display: flex; gap: 10px; margin: 15px 0;">
+                <button class="btn-google" onclick="testGoogleOAuth()">
+                    Test Google OAuth
+                </button>
+                <button class="btn-github" onclick="testGitHubOAuth()">
+                    Test GitHub OAuth
+                </button>
+            </div>
+            
+            <div class="info test-result">
+                <strong>What happens:</strong> These buttons will redirect to the actual login pages if configured correctly.
+            </div>
+        </div>
+
+        <div class="test-section">
+            <h3>👤 Current Session Status</h3>
+            <div id="session-status"></div>
+            <button class="btn-test" onclick="checkSession()">Check Current User</button>
+            <button class="btn-secondary" onclick="signOut()">Sign Out</button>
+        </div>
+
+        <div class="test-section">
+            <h3>🔗 Quick Links</h3>
+            <div class="info test-result">
+                <p><strong>Your App:</strong> <a href="http://localhost:5174/login" target="_blank" style="color: #60a5fa;">http://localhost:5174/login</a></p>
+                <p><strong>Supabase Users:</strong> <a href="https://supabase.com/dashboard/project/kqsifnnbfynjgxfglthn/auth/users" target="_blank" style="color: #60a5fa;">View Auth Users</a></p>
+                <p><strong>Supabase Providers:</strong> <a href="https://supabase.com/dashboard/project/kqsifnnbfynjgxfglthn/auth/providers" target="_blank" style="color: #60a5fa;">Provider Settings</a></p>
+            </div>
+        </div>
+
+        <div class="test-section">
+            <h3>📊 Test Results Summary</h3>
+            <div id="summary"></div>
+        </div>
+    </div>
+
+    <script>
+        // Initialize Supabase
+        const supabaseUrl = 'https://kqsifnnbfynjgxfglthn.supabase.co'
+        const supabaseKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imtxc2lmbm5iZnluamd4ZmdsdGhuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODgxMDYxNjAsImV4cCI6MjEwMzY4MjE2MH0.4gLXMZ29dYn78Dz3Z1LdlITx6gfD-b-O3kMUp7YJKvY'
+        const supabase = window.supabase.createClient(supabaseUrl, supabaseKey)
+
+        let testResults = {
+            googleOAuth: null,
+            githubOAuth: null,
+            session: null,
+            database: null
+        }
+
+        function updateSummary() {
+            const summary = document.getElementById('summary')
+            const total = Object.values(testResults).filter(r => r !== null).length
+            const passed = Object.values(testResults).filter(r => r === true).length
+            
+            summary.innerHTML = `
+                <div class="test-result ${passed === total ? 'success' : 'warning'}">
+                    <strong>Tests Completed:</strong> ${total}/4<br>
+                    <strong>Tests Passed:</strong> ${passed}/${total}<br>
+                    ${passed === total ? '✅ All systems working!' : '⚠️ Some issues detected - check individual tests above'}
+                </div>
+            `
+        }
+
+        async function checkOAuthSetup() {
+            const statusEl = document.getElementById('setup-status')
+            statusEl.innerHTML = '<div class="info test-result">🔄 Checking OAuth provider configuration...</div>'
+            
+            try {
+                // Test Google OAuth endpoint
+                const googleTest = fetch(`${supabaseUrl}/auth/v1/authorize?provider=google`, { method: 'HEAD' })
+                    .then(r => ({ provider: 'Google', status: r.ok, error: null }))
+                    .catch(e => ({ provider: 'Google', status: false, error: e.message }))
+                
+                // Test GitHub OAuth endpoint  
+                const githubTest = fetch(`${supabaseUrl}/auth/v1/authorize?provider=github`, { method: 'HEAD' })
+                    .then(r => ({ provider: 'GitHub', status: r.ok, error: null }))
+                    .catch(e => ({ provider: 'GitHub', status: false, error: e.message }))
+                
+                const results = await Promise.all([googleTest, githubTest])
+                
+                statusEl.innerHTML = results.map(result => `
+                    <div class="provider-status">
+                        <h4>${result.provider}</h4>
+                        <div class="test-result ${result.status ? 'success' : 'error'}">
+                            ${result.status ? '✅ Configured' : '❌ Not configured'}
+                            ${result.error ? `<br>Error: ${result.error}` : ''}
+                        </div>
+                    </div>
+                `).join('')
+                
+                testResults.googleOAuth = results[0].status
+                testResults.githubOAuth = results[1].status
+                
+            } catch (e) {
+                statusEl.innerHTML = `<div class="test-result error">❌ Error checking OAuth setup: ${e.message}</div>`
+            }
+            
+            updateSummary()
+        }
+
+        async function testGoogleOAuth() {
+            const resultEl = document.getElementById('oauth-results')
+            resultEl.innerHTML = '<div class="info test-result">🔄 Testing Google OAuth (will redirect if working)...</div>'
+            
+            try {
+                const { data, error } = await supabase.auth.signInWithOAuth({
+                    provider: 'google',
+                    options: {
+                        redirectTo: window.location.href
+                    }
+                })
+                
+                if (error) {
+                    resultEl.innerHTML = `<div class="test-result error">❌ Google OAuth Error: ${error.message}</div>`
+                    testResults.googleOAuth = false
+                } else {
+                    resultEl.innerHTML = '<div class="test-result success">✅ Google OAuth initiated - redirecting...</div>'
+                    testResults.googleOAuth = true
+                }
+            } catch (e) {
+                resultEl.innerHTML = `<div class="test-result error">❌ Google OAuth Exception: ${e.message}</div>`
+                testResults.googleOAuth = false
+            }
+            
+            updateSummary()
+        }
+
+        async function testGitHubOAuth() {
+            const resultEl = document.getElementById('oauth-results')
+            resultEl.innerHTML = '<div class="info test-result">🔄 Testing GitHub OAuth (will redirect if working)...</div>'
+            
+            try {
+                const { data, error } = await supabase.auth.signInWithOAuth({
+                    provider: 'github',
+                    options: {
+                        redirectTo: window.location.href
+                    }
+                })
+                
+                if (error) {
+                    resultEl.innerHTML = `<div class="test-result error">❌ GitHub OAuth Error: ${error.message}</div>`
+                    testResults.githubOAuth = false
+                } else {
+                    resultEl.innerHTML = '<div class="test-result success">✅ GitHub OAuth initiated - redirecting...</div>'
+                    testResults.githubOAuth = true
+                }
+            } catch (e) {
+                resultEl.innerHTML = `<div class="test-result error">❌ GitHub OAuth Exception: ${e.message}</div>`
+                testResults.githubOAuth = false
+            }
+            
+            updateSummary()
+        }
+
+        async function checkSession() {
+            const sessionEl = document.getElementById('session-status')
+            sessionEl.innerHTML = '<div class="info test-result">🔄 Checking current session...</div>'
+            
+            try {
+                const { data: { user }, error } = await supabase.auth.getUser()
+                
+                if (error) {
+                    sessionEl.innerHTML = `<div class="test-result error">❌ Session Error: ${error.message}</div>`
+                    testResults.session = false
+                } else if (user) {
+                    sessionEl.innerHTML = `
+                        <div class="test-result success">
+                            <h4>✅ Active Session</h4>
+                            <p><strong>Email:</strong> ${user.email}</p>
+                            <p><strong>Provider:</strong> ${user.app_metadata?.provider || 'email'}</p>
+                            <p><strong>User ID:</strong> ${user.id}</p>
+                            <p><strong>Name:</strong> ${user.user_metadata?.full_name || user.user_metadata?.name || 'Not provided'}</p>
+                            <p><strong>Created:</strong> ${new Date(user.created_at).toLocaleString()}</p>
+                        </div>
+                    `
+                    testResults.session = true
+                } else {
+                    sessionEl.innerHTML = '<div class="test-result info">ℹ️ No active session</div>'
+                    testResults.session = false
+                }
+            } catch (e) {
+                sessionEl.innerHTML = `<div class="test-result error">❌ Session Exception: ${e.message}</div>`
+                testResults.session = false
+            }
+            
+            updateSummary()
+        }
+
+        async function signOut() {
+            const sessionEl = document.getElementById('session-status')
+            
+            try {
+                const { error } = await supabase.auth.signOut()
+                
+                if (error) {
+                    sessionEl.innerHTML = `<div class="test-result error">❌ Sign out error: ${error.message}</div>`
+                } else {
+                    sessionEl.innerHTML = '<div class="test-result success">✅ Signed out successfully</div>'
+                    testResults.session = false
+                    updateSummary()
+                }
+            } catch (e) {
+                sessionEl.innerHTML = `<div class="test-result error">❌ Sign out exception: ${e.message}</div>`
+            }
+        }
+
+        // Auto-run tests on load
+        window.addEventListener('load', () => {
+            // Check if we're coming back from OAuth
+            const hashParams = new URLSearchParams(window.location.hash.substring(1))
+            if (hashParams.get('access_token')) {
+                document.getElementById('oauth-results').innerHTML = 
+                    '<div class="test-result success">🎉 OAuth callback detected! User login successful.</div>'
+                setTimeout(checkSession, 1000)
+            } else {
+                checkSession()
+                checkOAuthSetup()
+            }
+        })
+    </script>
+</body>
+</html>

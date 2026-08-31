@@ -5,7 +5,7 @@ Run: uvicorn backend.main:app --reload --port 8000
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from .routes import voice, drawing, tablet, report, meta
+from .routes import voice, drawing, tablet, report, meta, auth
 
 app = FastAPI(
     title="NeuroScan AI",
@@ -27,6 +27,7 @@ app.include_router(drawing.router)
 app.include_router(tablet.router)
 app.include_router(report.router)
 app.include_router(meta.router)
+app.include_router(auth.router)
 
 
 @app.get("/")

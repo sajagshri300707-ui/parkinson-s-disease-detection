@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Quick OAuth Test - NeuroScan AI</title>
+    <style>
+        body { font-family: system-ui; padding: 20px; background: #0f172a; color: white; }
+        .container { max-width: 500px; margin: 0 auto; }
+        .btn { padding: 15px 25px; margin: 10px 0; border: none; border-radius: 8px; cursor: pointer; font-size: 16px; width: 100%; }
+        .google { background: #4285f4; color: white; }
+        .github { background: #333; color: white; }
+        .demo { background: #059669; color: white; }
+        .status { padding: 15px; margin: 15px 0; border-radius: 8px; background: #1e3a8a; }
+        .error { background: #dc2626; }
+        .success { background: #059669; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🚀 Quick OAuth Test</h1>
+        
+        <div class="status">
+            <h3>Super Easy Setup Options:</h3>
+            <p><strong>Option 1:</strong> Use demo credentials (instant)</p>
+            <p><strong>Option 2:</strong> Set up real OAuth (5 minutes)</p>
+        </div>
+
+        <h3>Demo Mode (Instant Testing)</h3>
+        <button class="btn demo" onclick="demoGoogleLogin()">
+            🟢 Demo Google Login (No setup needed)
+        </button>
+        <button class="btn demo" onclick="demoGitHubLogin()">
+            🟢 Demo GitHub Login (No setup needed)
+        </button>
+
+        <h3>Real OAuth (After Setup)</h3>
+        <button class="btn google" onclick="realGoogleLogin()">
+            🔵 Real Google Login
+        </button>
+        <button class="btn github" onclick="realGitHubLogin()">
+            ⚫ Real GitHub Login
+        </button>
+
+        <div id="result"></div>
+
+        <div class="status">
+            <h4>Easy Setup Links:</h4>
+            <p><strong>Google:</strong> <a href="https://console.cloud.google.com/projectcreate" target="_blank" style="color: #60a5fa;">Create Project</a></p>
+            <p><strong>GitHub:</strong> <a href="https://github.com/settings/applications/new" target="_blank" style="color: #60a5fa;">Create OAuth App</a></p>
+            <p><strong>Supabase:</strong> <a href="https://supabase.com/dashboard/project/kqsifnnbfynjgxfglthn/auth/providers" target="_blank" style="color: #60a5fa;">Configure Providers</a></p>
+        </div>
+    </div>
+
+    <script>
+        function showResult(message, isError = false) {
+            document.getElementById('result').innerHTML = 
+                `<div class="status ${isError ? 'error' : 'success'}">${message}</div>`
+        }
+
+        // Demo functions (simulate OAuth without real setup)
+        function demoGoogleLogin() {
+            showResult('🎭 Demo Mode: Simulating Google login...')
+            setTimeout(() => {
+                const demoUser = {
+                    email: 'demo.google@neuroscan.ai',
+                    name: 'Google Demo User',
+                    provider: 'google'
+                }
+                showResult(`✅ Demo Login Success!<br>Email: ${demoUser.email}<br>Provider: ${demoUser.provider}`)
+                
+                // Store in localStorage for demo
+                localStorage.setItem('demoUser', JSON.stringify(demoUser))
+            }, 1500)
+        }
+
+        function demoGitHubLogin() {
+            showResult('🎭 Demo Mode: Simulating GitHub login...')
+            setTimeout(() => {
+                const demoUser = {
+                    email: 'demo.github@neuroscan.ai', 
+                    name: 'GitHub Demo User',
+                    provider: 'github'
+                }
+                showResult(`✅ Demo Login Success!<br>Email: ${demoUser.email}<br>Provider: ${demoUser.provider}`)
+                
+                localStorage.setItem('demoUser', JSON.stringify(demoUser))
+            }, 1500)
+        }
+
+        // Real OAuth functions
+        async function realGoogleLogin() {
+            showResult('🔄 Checking Google OAuth setup...')
+            
+            // Test if Google OAuth is configured
+            try {
+                const response = await fetch('https://kqsifnnbfynjgxfglthn.supabase.co/auth/v1/authorize?provider=google', {method: 'HEAD'})
+                if (response.ok) {
+                    showResult('🔄 Redirecting to Google...')
+                    window.location.href = `https://kqsifnnbfynjgxfglthn.supabase.co/auth/v1/authorize?provider=google&redirect_to=${encodeURIComponent(window.location.href)}`
+                } else {
+                    showResult('❌ Google OAuth not configured yet.<br>Please set it up first using the links below.', true)
+                }
+            } catch (e) {
+                showResult('❌ Google OAuth not configured yet.<br>Use the setup links below!', true)
+            }
+        }
+
+        async function realGitHubLogin() {
+            showResult('🔄 Checking GitHub OAuth setup...')
+            
+            try {
+                const response = await fetch('https://kqsifnnbfynjgxfglthn.supabase.co/auth/v1/authorize?provider=github', {method: 'HEAD'})
+                if (response.ok) {
+                    showResult('🔄 Redirecting to GitHub...')
+                    window.location.href = `https://kqsifnnbfynjgxfglthn.supabase.co/auth/v1/authorize?provider=github&redirect_to=${encodeURIComponent(window.location.href)}`
+                } else {
+                    showResult('❌ GitHub OAuth not configured yet.<br>Please set it up first using the links below.', true)
+                }
+            } catch (e) {
+                showResult('❌ GitHub OAuth not configured yet.<br>Use the setup links below!', true)
+            }
+        }
+
+        // Check for demo user on load
+        window.onload = function() {
+            const demoUser = localStorage.getItem('demoUser')
+            if (demoUser) {
+                const user = JSON.parse(demoUser)
+                showResult(`💾 Previous demo login found:<br>Email: ${user.email}<br>Provider: ${user.provider}`)
+            }
+        }
+    </script>
+</body>
+</html>
