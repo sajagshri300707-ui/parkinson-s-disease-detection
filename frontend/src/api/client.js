@@ -1,10 +1,7 @@
 import axios from 'axios'
 
 const api = axios.create({ 
-  baseURL: 'http://localhost:8000',
-  headers: {
-    'Content-Type': 'application/json',
-  }
+  baseURL: '/api',
 })
 
 // Auto attach token to every request
@@ -13,6 +10,9 @@ api.interceptors.request.use((config) => {
   if (token) {
     config.headers.Authorization = `Bearer ${token}`
   }
+  // Let axios set Content-Type automatically:
+  //   FormData  → multipart/form-data  (file uploads)
+  //   plain obj → application/json     (everything else)
   return config
 })
 

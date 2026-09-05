@@ -25,9 +25,11 @@ def extract_features(audio_path: str) -> dict:
     """
     features = {}
 
-    # ── Load with Praat ───────────────────────────────────────────────────────
+    # ── Load directly into Praat (guaranteed accuracy for .wav) ───────────────
     snd = parselmouth.Sound(audio_path)
-    snd = snd.convert_to_mono()
+    
+    # We still need librosa for RMS energy and MFCCs later in this script
+    y_raw, sr_raw = librosa.load(audio_path, sr=None, mono=True)
 
     duration = snd.duration
     if duration < 0.5:
@@ -194,7 +196,7 @@ def extract_features(audio_path: str) -> dict:
         features[f'mean_MFCC_{coef_names[i]}_coef'] = raw + MFCC_OFFSET[i]
 
     # Log energy (intensity-calibrated)
-    rms_e  = librosa.feature.rms(y=y_lr, frame_length=2048, hop_length=256)
+    rms_e  = librosa.feature.rms(y=y_raw, frame_length=2048, hop_length=256)
     rms_db = 20 * np.log10(rms_e + 1e-9) + 94.0
     features['mean_Log_energy'] = float(np.mean(rms_db))
     features['std_Log_energy']  = float(np.std(rms_db))

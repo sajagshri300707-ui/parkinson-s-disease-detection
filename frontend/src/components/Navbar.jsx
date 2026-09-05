@@ -1,6 +1,6 @@
 import { NavLink, useNavigate } from 'react-router-dom'
 import { useEffect, useState } from 'react'
-import { useAuth } from '../context/AuthContext'
+import { useAuth } from '../context/useAuth'
 import { getStatus } from '../api/client'
 
 const TABS = [
@@ -27,7 +27,7 @@ export default function Navbar() {
   }
 
   const modelCount = status
-    ? [status.speech_ready, status.hog_ready, status.drawing_ready].filter(Boolean).length
+    ? [status.speech_ready, status.drawing_ready, status.tablet_ready].filter(Boolean).length
     : 0
 
   return (

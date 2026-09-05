@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { useResults } from '../context/ResultsContext'
 import { fusedReport } from '../api/client'
 import Gauge from '../components/Gauge'
@@ -12,8 +13,8 @@ import {
 
 const META = {
   voice:  { label:'Voice Analysis',    icon:'🎙️', weight:0.35, desc:'752 acoustic biomarkers via Praat', color:'#00d4aa' },
-  spiral: { label:'Spiral Drawing',    icon:'🌀', weight:0.20, desc:'HOG tremor analysis on spiral',     color:'#7c3aed' },
-  wave:   { label:'Wave Drawing',      icon:'〰️', weight:0.20, desc:'HOG tremor analysis on wave',       color:'#7c3aed' },
+  spiral: { label:'Spiral Drawing',    icon:'🌀', weight:0.20, desc:'CNN tremor analysis on spiral',     color:'#7c3aed' },
+  wave:   { label:'Wave Drawing',      icon:'〰️', weight:0.20, desc:'CNN tremor analysis on wave',       color:'#7c3aed' },
   tablet: { label:'Tablet Kinematics', icon:'📄', weight:0.25, desc:'Pressure & velocity kinematics',    color:'#f59e0b' },
 }
 
@@ -31,6 +32,7 @@ const AGREEMENT_TEXT = {
 }
 
 export default function DiagnosticReport() {
+  const navigate = useNavigate()
   const { voiceResult, spiralResult, waveResult, tabletResult, fusedResult, setFusedResult } = useResults()
   const [loading, setLoading] = useState(false)
   const [error,   setError]   = useState(null)
@@ -348,11 +350,16 @@ export default function DiagnosticReport() {
           </div>
 
           {/* Regenerate button */}
-          <div className="text-center">
+          <div className="text-center flex gap-4 justify-center">
+            <button onClick={() => navigate('/analyze/master-report', { state: { results: { drawing: spiralResult || waveResult, voice: voiceResult, tablet: tabletResult, fused: r } } })}
+              className="px-6 py-2.5 rounded-xl text-sm text-white font-semibold transition-all shadow-[0_0_15px_rgba(37,99,235,0.4)]"
+              style={{ background: 'linear-gradient(135deg, #2563eb, #7c3aed)' }}>
+              📄 Generate Detailed Master Report
+            </button>
             <button onClick={() => setFusedResult(null)}
               className="px-6 py-2.5 rounded-xl text-sm text-slate-400 hover:text-slate-300 transition-all"
               style={{ border:'1px solid rgba(255,255,255,0.15)' }}>
-              ↩ Regenerate Report
+              ↩ Recalculate Weights
             </button>
           </div>
 

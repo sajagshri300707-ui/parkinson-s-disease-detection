@@ -1,19 +1,11 @@
-"""
-Drawing (spiral / wave) prediction — extracted from app.py.
-
-Deep Learning Model Architecture:
-- Frozen EfficientNetB0 backbone (pretrained on ImageNet)
-- Trainable classifier head: 1,281 parameters
-- Input: 224×224 RGB images with adaptive preprocessing
-- Output: Binary classification (Parkinson's vs Healthy)
-"""
+"""Drawing (spiral / wave) prediction — extracted from app.py."""
 import io
 import numpy as np
 import cv2
 from PIL import Image
 from skimage import feature as skfeature
 
-from .models import hog_art, HOG_READY, dl_models, DL_READY
+from .models import hog_art, HOG_READY, dl_models, DL_READY  # HOG kept as internal fallback only
 
 def _apply_calibration(raw_prob: float, art: dict) -> float:
     cal_obj = art.get("cal_obj")
@@ -32,25 +24,25 @@ def normalize_drawing(img_bgr):
     Adaptive Preprocessing Pipeline to eliminate domain shift.
     Handles varied lighting (shadows) and digital inks (pure colors).
     """
-    # 1. Grayscale
     gray = cv2.cvtColor(img_bgr, cv2.COLOR_BGR2GRAY)
     
-    # 2. Normalize resolution to a standard size for consistent morphological operations
-    proc = cv2.resize(gray, (256, 256))
+    # 1. Upscale resolution (512x512) so ink width abnormalities get smoothed out during final downscale
+    proc = cv2.resize(gray, (512, 512), interpolation=cv2.INTER_CUBIC)
     
-    # 3. Adaptive Background Subtraction (Black-Hat filter)
-    # Extracts dark strokes on light background natively.
-    kernel = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (51, 51))
+    # 2. Original Adaptive Background Subtraction (Black-Hat filter)
+    # Scaled the kernel up proportionally to match the 512x512 resolution (from 51 to 101)
+    kernel = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (101, 101))
     blackhat = cv2.morphologyEx(proc, cv2.MORPH_BLACKHAT, kernel)
     
-    # 4. Normalize intensities so strokes are consistently bright (0-255)
+    # 3. Normalize intensities so strokes are consistently bright (0-255)
     norm = cv2.normalize(blackhat, None, 0, 255, cv2.NORM_MINMAX)
     
-    # 5. Invert back so background is white and strokes are black
+    # 4. Invert back so background is white and strokes are black
     final = 255 - norm
     
-    # 6. Resize to DL model input size (224x224)
-    final = cv2.resize(final, (224, 224))
+    # 5. Resize down to DL model input size (224x224)
+    # INTER_AREA is best for downsampling, it anti-aliases and smooths the ink width
+    final = cv2.resize(final, (224, 224), interpolation=cv2.INTER_AREA)
     
     # Convert to 3 channels for EfficientNet
     final_rgb = cv2.cvtColor(final, cv2.COLOR_GRAY2RGB)
@@ -96,6 +88,7 @@ def _predict_hog(file_bytes: bytes, draw_type: str) -> dict:
 def _predict_dl(file_bytes: bytes, draw_type: str) -> dict:
     from tensorflow.keras.applications.efficientnet import preprocess_input
     import os
+    from .gradcam import make_gradcam_heatmap, generate_overlay, generate_base64_image
     
     model = dl_models[draw_type]
     pil_img = Image.open(io.BytesIO(file_bytes)).convert("RGB")
@@ -125,18 +118,64 @@ def _predict_dl(file_bytes: bytes, draw_type: str) -> dict:
     thresh = cv2.threshold(ink.astype(np.uint8), 0, 255, cv2.THRESH_BINARY | cv2.THRESH_OTSU)[1]
     dark_pct = float((thresh == 255).mean() * 100)
     
-    return float(prob), float(prob), dark_pct
+    # Generate Heatmap and Base64 images
+    try:
+        heatmap = make_gradcam_heatmap(x, model)
+        overlay_b64 = generate_overlay(normalized_img, heatmap)
+        original_b64 = generate_base64_image(normalized_img)
+    except Exception as e:
+        print(f"GradCAM Error: {e}")
+        overlay_b64 = None
+        original_b64 = None
+        
+    telemetry = {
+        "gradcam_b64": overlay_b64,
+        "original_b64": original_b64,
+        "dark_pct": round(dark_pct, 1),
+        "ink_density": round(dark_pct, 1),
+        "model_certainty": round(abs(float(prob) - 0.5) * 200, 1) # 0 to 100 scale
+    }
+    
+    return float(prob), float(prob), telemetry
 
 def predict_drawing(file_bytes: bytes, draw_type: str = "spiral") -> dict:
     """
     Run Drawing prediction, defaulting to Deep Learning if available.
+    Now implements an ensemble approach for DL: averages Spiral and Wave model predictions.
     """
     fallback_used = False
-    if DL_READY and draw_type in dl_models:
-        risk, raw_prob, dark_pct = _predict_dl(file_bytes, draw_type)
+    telemetry = {}
+    
+    if DL_READY and "spiral" in dl_models and "wave" in dl_models:
+        risk_s, raw_prob_s, tel_s = _predict_dl(file_bytes, "spiral")
+        risk_w, raw_prob_w, tel_w = _predict_dl(file_bytes, "wave")
+        
+        # Ensemble fusion: average the probabilities
+        risk = (risk_s + risk_w) / 2.0
+        raw_prob = risk
+        draw_type_label = f"ensemble ({draw_type})"
+        
+        # Merge telemetry (favoring the requested draw_type if possible)
+        telemetry = tel_s if draw_type == "spiral" else tel_w
+        telemetry["spiral_risk"] = risk_s
+        telemetry["wave_risk"] = risk_w
+        telemetry["ensemble_risk"] = risk
+    elif DL_READY and draw_type in dl_models:
+        risk, raw_prob, telemetry = _predict_dl(file_bytes, draw_type)
+        draw_type_label = draw_type
+        telemetry["ensemble_risk"] = risk
     else:
         fallback_used = True
-        risk, raw_prob, dark_pct = _predict_hog(file_bytes, draw_type)
+        # If falling back to HOG, we'll also try to ensemble if both exist
+        if HOG_READY and "spiral" in hog_art and "wave" in hog_art:
+            risk_s, raw_prob_s, dark_pct = _predict_hog(file_bytes, "spiral")
+            risk_w, raw_prob_w, _ = _predict_hog(file_bytes, "wave")
+            risk = (risk_s + risk_w) / 2.0
+            raw_prob = risk
+            draw_type_label = f"ensemble ({draw_type})"
+        else:
+            risk, raw_prob, dark_pct = _predict_hog(file_bytes, draw_type)
+            draw_type_label = draw_type
 
     label = "parkinson" if risk >= 0.5 else "healthy"
 
@@ -147,12 +186,14 @@ def predict_drawing(file_bytes: bytes, draw_type: str = "spiral") -> dict:
         band = "low"
     else:
         band = "borderline"
+        
     return {
         "label":     label,
         "risk":      risk,
         "band":      band,
         "raw_prob":  raw_prob,
-        "dark_pct":  round(dark_pct, 1),
-        "draw_type": draw_type,
+        "dark_pct":  telemetry.get("dark_pct", 0),
+        "draw_type": draw_type_label,
         "fallback":  fallback_used,
+        "telemetry": telemetry
     }

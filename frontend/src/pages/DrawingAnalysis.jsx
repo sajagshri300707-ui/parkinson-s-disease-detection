@@ -12,8 +12,8 @@ import {
 } from 'recharts'
 
 const TABS = [
-  { key:'spiral', icon:'🌀', label:'Spiral Drawing',    desc:'HOG feature extraction on hand-drawn spirals' },
-  { key:'wave',   icon:'〰️', label:'Wave Drawing',      desc:'HOG feature extraction on hand-drawn waves'   },
+  { key:'spiral', icon:'🌀', label:'Spiral Drawing',    desc:'CNN feature extraction on hand-drawn spirals' },
+  { key:'wave',   icon:'〰️', label:'Wave Drawing',      desc:'CNN feature extraction on hand-drawn waves'   },
   { key:'tablet', icon:'📄', label:'Tablet Kinematics', desc:'Pressure & velocity kinematic analysis'        },
 ]
 
@@ -120,7 +120,7 @@ export default function DrawingAnalysis() {
           style={{ background:'rgba(124,58,237,0.1)', border:'1px solid rgba(124,58,237,0.25)' }}>✍️</div>
         <div>
           <h2 className="text-xl font-bold text-white font-display">Drawing Tremor Analysis</h2>
-          <p className="text-sm text-slate-400">HOG features detect micro-tremors · Kinematic analysis via digitized tablet</p>
+          <p className="text-sm text-slate-400">CNN features detect micro-tremors · Kinematic analysis via digitized tablet</p>
         </div>
       </div>
 
@@ -186,7 +186,7 @@ export default function DrawingAnalysis() {
             <div className="flex flex-col gap-4">
               {error && <div className="rounded-2xl p-4 text-sm text-rose-300"
                 style={{ background:'rgba(244,63,94,0.06)', border:'1px solid rgba(244,63,94,0.2)' }}>⚠️ {error}</div>}
-              {loading && <Spinner text="Extracting HOG features…" />}
+              {loading && <Spinner text="Extracting CNN features…" />}
               {r && (
                 <>
                   {/* Band donut */}
@@ -198,7 +198,7 @@ export default function DrawingAnalysis() {
                       <div className="text-sm font-semibold text-white">
                         {r.label === 'parkinson' ? "Parkinson's Detected" : 'Healthy Pattern'}
                       </div>
-                      <div className="text-xs text-slate-400 mt-0.5">{t.label} HOG classification</div>
+                      <div className="text-xs text-slate-400 mt-0.5">{t.label} CNN classification</div>
                     </div>
                   </div>
 
@@ -230,8 +230,8 @@ export default function DrawingAnalysis() {
               </div>
               <div className="mt-4 p-4 rounded-xl text-xs text-slate-400"
                 style={{ background:'rgba(255,255,255,0.15)', border:'1px solid rgba(255,255,255,0.15)' }}>
-                <p className="font-semibold text-slate-400 mb-1">How HOG analysis works</p>
-                <p>Histogram of Oriented Gradients (HOG) captures the micro-tremor signature in the pen strokes. Parkinson's patients exhibit irregular spacing and frequency variation. The model was trained on {activeTab==='spiral'?72:72} real patient {activeTab} drawings.</p>
+                <p className="font-semibold text-slate-400 mb-1">How CNN analysis works</p>
+                <p>Deep Convolutional Neural Networks (EfficientNetB0) capture the micro-tremor signature in the pen strokes. Parkinson's patients exhibit irregular spacing and frequency variation. The model was trained on {activeTab==='spiral'?72:72} real patient {activeTab} drawings.</p>
               </div>
             </div>
           )}

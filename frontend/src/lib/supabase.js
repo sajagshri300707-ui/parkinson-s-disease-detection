@@ -43,7 +43,7 @@ export const auth = {
     const { data, error } = await supabase.auth.signInWithOAuth({
       provider,
       options: {
-        redirectTo: `${window.location.origin}/analyze`
+        redirectTo: window.location.origin
       }
     })
     return { data, error }

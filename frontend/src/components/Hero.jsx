@@ -28,8 +28,8 @@ export default function Hero() {
 
   const stats = [
     { key:'voice',  label:'Voice Acc.',   color:'#00d4aa' },
-    { key:'spiral', label:'Spiral HOG',   color:'#7c3aed' },
-    { key:'wave',   label:'Wave HOG',     color:'#7c3aed' },
+    { key:'spiral', label:'Spiral CNN',   color:'#7c3aed' },
+    { key:'wave',   label:'Wave CNN',     color:'#7c3aed' },
     { key:'tablet', label:'Tablet LOO',   color:'#f59e0b' },
   ]
 

@@ -14,5 +14,10 @@ async def analyse_voice(file: UploadFile = File(...)):
         data = await file.read()
         result = predict_voice(data, suffix=f".{ext}")
         return result
+    except ValueError as e:
+        raise HTTPException(400, str(e))
     except Exception as e:
-        raise HTTPException(500, str(e))
+        err_msg = str(e)
+        if "internal error" in err_msg.lower() or "decode" in err_msg.lower() or "praat" in err_msg.lower():
+            raise HTTPException(400, "Could not decode audio file. It may be corrupted or use an unsupported codec.")
+        raise HTTPException(500, err_msg)

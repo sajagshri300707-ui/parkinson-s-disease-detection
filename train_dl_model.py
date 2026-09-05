@@ -7,12 +7,12 @@ import numpy as np
 import cv2
 import tensorflow as tf
 from tensorflow.keras import layers, models, applications, optimizers, callbacks
-from sklearn.model_selection import GroupKFold
+from sklearn.model_selection import GroupKFold, StratifiedGroupKFold
 from sklearn.metrics import accuracy_score, confusion_matrix, roc_auc_score
 
 print(f"TensorFlow Version: {tf.__version__}")
 
-BASE_DIR = os.path.join(os.path.dirname(__file__), 'archive')
+BASE_DIR = r'C:\Users\SAJAG\Downloads\Parkinsons disease detection\archive'
 IMG_SIZE = (224, 224)
 BATCH_SIZE = 8
 
@@ -59,82 +59,69 @@ def get_files_and_labels(modality):
                     subj = basename[:5].upper() 
                 subject_ids.append(subj)
                 
-    return np.array(filepaths), np.array(labels), np.array(subject_ids)
+    subject_ids = np.array(subject_ids)
+    print("\n[Verification] Subject mapping (first 10):")
+    for f, g, label in zip(filepaths[:10], subject_ids[:10], labels[:10]):
+        print(f"  {os.path.basename(f)} -> {g} | label: {label}")
+        
+    return np.array(filepaths), np.array(labels), subject_ids
 
-def build_model():
-    """
-    Build EfficientNetB0 model with frozen backbone.
-    Only the classification head (1281 parameters) is trainable:
-    - GlobalAveragePooling2D: 0 params
-    - Dropout: 0 params  
-    - Dense(1): 1280 weights + 1 bias = 1281 trainable params
-    """
-    base_model = applications.EfficientNetB0(
-        weights='imagenet', 
-        include_top=False, 
-        input_shape=(*IMG_SIZE, 3)
-    )
+def build_model(unfreeze_layers=20):
+    base_model = applications.EfficientNetB0(weights='imagenet', include_top=False, input_shape=(*IMG_SIZE, 3))
     
-    # Freeze all layers of the backbone (transfer learning with frozen features)
-    base_model.trainable = False
-    
-    # Verify frozen backbone
-    print(f"EfficientNetB0 backbone layers: {len(base_model.layers)}")
-    print(f"Backbone trainable: {base_model.trainable}")
+    # Unfreeze the top layers for fine-tuning
+    base_model.trainable = True
+    for layer in base_model.layers[:-unfreeze_layers]:
+        layer.trainable = False
     
     inputs = tf.keras.Input(shape=(*IMG_SIZE, 3))
     x = applications.efficientnet.preprocess_input(inputs)
-    
-    # Extract features with frozen backbone
     x = base_model(x, training=False)
     
-    # Classification head (only trainable part)
-    x = layers.GlobalAveragePooling2D(name='gap')(x)  # Output: 1280 features
-    x = layers.Dropout(0.5, name='dropout')(x)
-    outputs = layers.Dense(1, activation='sigmoid', name='classifier')(x)  # 1280*1 + 1 = 1281 params
+    x = layers.GlobalAveragePooling2D()(x)
+    x = layers.Dropout(0.5)(x)
+    outputs = layers.Dense(1, activation='sigmoid', kernel_regularizer=tf.keras.regularizers.l2(1e-4))(x)
     
-    model = models.Model(inputs, outputs, name='EfficientNetB0_Frozen')
-    
-    # Print parameter summary
-    total_params = model.count_params()
-    trainable_params = sum([tf.size(w).numpy() for w in model.trainable_weights])
-    non_trainable_params = total_params - trainable_params
-    
-    print(f"\n{'='*60}")
-    print(f"Model Architecture Summary:")
-    print(f"{'='*60}")
-    print(f"Total parameters:        {total_params:,}")
-    print(f"Trainable parameters:    {trainable_params:,}")
-    print(f"Non-trainable parameters: {non_trainable_params:,}")
-    print(f"{'='*60}\n")
-    
+    model = models.Model(inputs, outputs)
     return model, base_model
 
 def get_dataset(filepaths, labels, augment=False, shuffle=False):
     def load_img(path, label):
-        def _load_and_preprocess(p):
+        def _load_and_preprocess(p, do_aug):
             p = p.decode('utf-8')
             img_bgr = cv2.imread(p)
             if img_bgr is None:
                 return np.zeros((224, 224, 3), dtype=np.float32)
+                
+            if do_aug:
+                import random
+                # Random rotation (-8 to 8 degrees) and scaling (0.95 to 1.05)
+                if random.random() < 0.5:
+                    h, w = img_bgr.shape[:2]
+                    angle = random.uniform(-8, 8)
+                    scale = random.uniform(0.95, 1.05)
+                    M = cv2.getRotationMatrix2D((w/2, h/2), angle, scale)
+                    # Translation (-5% to 5%)
+                    M[0, 2] += random.uniform(-0.05, 0.05) * w
+                    M[1, 2] += random.uniform(-0.05, 0.05) * h
+                    img_bgr = cv2.warpAffine(img_bgr, M, (w, h), borderValue=(255,255,255))
+                # Mild blur
+                if random.random() < 0.2:
+                    img_bgr = cv2.GaussianBlur(img_bgr, (3, 3), 0)
+                # Gaussian noise
+                if random.random() < 0.2:
+                    noise = np.random.normal(0, 5, img_bgr.shape).astype(np.float32)
+                    img_bgr = np.clip(img_bgr.astype(np.float32) + noise, 0, 255).astype(np.uint8)
+                    
             norm_img = normalize_drawing(img_bgr)
             return norm_img.astype(np.float32)
 
-        img = tf.numpy_function(_load_and_preprocess, [path], tf.float32)
+        img = tf.numpy_function(_load_and_preprocess, [path, augment], tf.float32)
         img.set_shape((*IMG_SIZE, 3))
         return img, label
 
     ds = tf.data.Dataset.from_tensor_slices((filepaths, labels))
     ds = ds.map(load_img, num_parallel_calls=tf.data.AUTOTUNE)
-    if augment:
-        def py_aug(img, label):
-            img = tf.image.random_flip_left_right(img)
-            img = tf.image.random_flip_up_down(img)
-            img = tf.image.random_brightness(img, 0.2)
-            img = tf.image.random_crop(img, size=[int(IMG_SIZE[0]*0.9), int(IMG_SIZE[1]*0.9), 3])
-            img = tf.image.resize(img, IMG_SIZE)
-            return img, label
-        ds = ds.map(py_aug, num_parallel_calls=tf.data.AUTOTUNE)
     
     if shuffle:
         ds = ds.shuffle(buffer_size=100)
@@ -154,28 +141,31 @@ def evaluate_metrics(y_true, y_pred_prob):
         auc = 0.5
     return acc, sens, spec, auc
 
-def train_final_model(modality, X_files, y):
-    print(f"\n--- Training Final Model on 100% Data for {modality.upper()} ---")
-    model, _ = build_model()
+def train_final_model(modality, X_files, y, epochs):
+    unfreeze_layers = 40 if modality == 'wave' else 20
+    print(f"\n--- Training Final Model on 100% Data for {modality.upper()} ({epochs} epochs, {unfreeze_layers} unfrozen) ---")
+    model, _ = build_model(unfreeze_layers=unfreeze_layers)
     train_ds = get_dataset(X_files, y, augment=True, shuffle=True)
     
-    model.compile(optimizer=optimizers.Adam(1e-3), loss='binary_crossentropy', metrics=['accuracy'])
-    model.fit(train_ds, epochs=20, verbose=1)
+    model.compile(optimizer=optimizers.Adam(1e-5), loss='binary_crossentropy', metrics=['accuracy'])
+    model.fit(train_ds, epochs=epochs, verbose=1)
     
     model.save_weights(f'{modality}_dl_model.weights.h5')
     print(f"Saved {modality}_dl_model.weights.h5")
 
 def run_grouped_kfold(modality, n_splits=5):
-    print(f"\n{'='*60}\nRunning Grouped {n_splits}-Fold CV for {modality.upper()}\n{'='*60}")
+    print(f"\n{'='*60}\nRunning Stratified Subject-Level {n_splits}-Fold CV for {modality.upper()}\n{'='*60}")
+    print("NOTE: Original dataset training/testing partitions are pooled for this robust subject-level evaluation.")
     X_files, y, groups = get_files_and_labels(modality)
     
     if len(X_files) == 0:
         print(f"No files found for {modality}.")
         return
         
-    gkf = GroupKFold(n_splits=n_splits)
+    gkf = StratifiedGroupKFold(n_splits=n_splits, shuffle=True, random_state=42)
     
     accuracies, sensitivities, specificities, aucs = [], [], [], []
+    best_epochs, best_val_losses = [], []
     
     for fold, (train_idx, test_idx) in enumerate(gkf.split(X_files, y, groups)):
         print(f"\n--- Fold {fold+1}/{n_splits} ---")
@@ -186,40 +176,40 @@ def run_grouped_kfold(modality, n_splits=5):
         train_ds = get_dataset(train_files, train_y, augment=True, shuffle=True)
         val_ds = get_dataset(val_files, val_y, augment=False, shuffle=False)
         
-        model, _ = build_model()
+        epochs = 50 if modality == 'wave' else 25
+        unfreeze_layers = 40 if modality == 'wave' else 20
         
-        model.compile(optimizer=optimizers.Adam(1e-3), loss='binary_crossentropy', metrics=['accuracy'])
-        model.fit(train_ds, validation_data=val_ds, epochs=15, verbose=0)
+        model, _ = build_model(unfreeze_layers=unfreeze_layers)
+        
+        model.compile(optimizer=optimizers.Adam(1e-5), loss='binary_crossentropy', metrics=['accuracy'])
+        history = model.fit(train_ds, validation_data=val_ds, epochs=epochs, verbose=0)
+        
+        val_losses = history.history['val_loss']
+        best_epoch = np.argmin(val_losses) + 1
+        best_val_loss = np.min(val_losses)
+        best_epochs.append(best_epoch)
+        best_val_losses.append(best_val_loss)
         
         y_pred_prob = model.predict(val_ds).flatten()
         acc, sens, spec, auc = evaluate_metrics(val_y, y_pred_prob)
         
-        print(f"Acc: {acc:.4f} | Sens: {sens:.4f} | Spec: {spec:.4f} | AUC: {auc:.4f}")
+        print(f"Acc: {acc:.4f} | Sens: {sens:.4f} | Spec: {spec:.4f} | AUC: {auc:.4f} | Best Epoch: {best_epoch} (Loss: {best_val_loss:.4f})")
         accuracies.append(acc)
         sensitivities.append(sens)
         specificities.append(spec)
         aucs.append(auc)
         
-    print(f"\nFinal {n_splits}-Fold CV Results for {modality.upper()}:")
+    print(f"\nFinal Stratified Subject-Level {n_splits}-Fold CV Results for {modality.upper()}:")
     print(f"Accuracy:    {np.mean(accuracies):.4f} ± {np.std(accuracies):.4f}")
     print(f"Sensitivity: {np.mean(sensitivities):.4f} ± {np.std(sensitivities):.4f}")
     print(f"Specificity: {np.mean(specificities):.4f} ± {np.std(specificities):.4f}")
     print(f"AUC:         {np.mean(aucs):.4f} ± {np.std(aucs):.4f}")
     
-    train_final_model(modality, X_files, y)
+    median_epoch = int(np.median(best_epochs))
+    print(f"Median Best Epoch across folds: {median_epoch}")
+    
+    train_final_model(modality, X_files, y, median_epoch)
 
 if __name__ == '__main__':
-    # Display model architecture first
-    print("\n" + "="*60)
-    print("FROZEN BACKBONE ARCHITECTURE VERIFICATION")
-    print("="*60)
-    test_model, _ = build_model()
-    test_model.summary()
-    
-    print("\nLayer-by-layer trainability:")
-    for i, layer in enumerate(test_model.layers):
-        print(f"  [{i}] {layer.name:30s} | Trainable: {layer.trainable} | Params: {layer.count_params():,}")
-    
-    # Run cross-validation and training
-    run_grouped_kfold('spiral')
+    # run_grouped_kfold('spiral') # Spiral is already optimized
     run_grouped_kfold('wave')

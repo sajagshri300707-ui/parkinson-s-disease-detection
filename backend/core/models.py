@@ -16,7 +16,7 @@ except Exception as e:
     SPEECH_READY = False
     print(f"[models] Speech model not loaded: {e}")
 
-# ── HOG drawing model (Fallback) ──────────────────────────────────────────────
+# ── HOG drawing model (legacy fallback — kept for robustness) ─────────────────
 try:
     with open(os.path.join(BASE, "hog_model.pkl"), "rb") as f:
         hog_art = pickle.load(f)
@@ -24,38 +24,45 @@ try:
 except Exception as e:
     hog_art = None
     HOG_READY = False
-    print(f"[models] HOG model not loaded: {e}")
+    print(f"[models] HOG fallback model not loaded: {e}")
 
-# ── Deep Learning Drawing models ──────────────────────────────────────────────
+# ── EfficientNetB0 drawing models (primary) ───────────────────────────────────
 dl_models = {}
 try:
-    # Optional import to prevent crashing if TF isn't installed yet
     import sys
     import tensorflow as tf
-    
+
     # Add root dir to sys.path to import train_dl_model
     if BASE not in sys.path:
         sys.path.insert(0, BASE)
     from train_dl_model import build_model
-    
+
     spiral_path = os.path.join(BASE, "spiral_dl_model.weights.h5")
     if os.path.exists(spiral_path):
         model, _ = build_model()
         model.load_weights(spiral_path)
         dl_models['spiral'] = model
-        
+        print(f"[models] EfficientNetB0 spiral loaded from {spiral_path}")
+    else:
+        print(f"[models] spiral_dl_model.weights.h5 not found at {spiral_path}")
+
     wave_path = os.path.join(BASE, "wave_dl_model.weights.h5")
     if os.path.exists(wave_path):
         model, _ = build_model()
         model.load_weights(wave_path)
         dl_models['wave'] = model
-        
+        print(f"[models] EfficientNetB0 wave loaded from {wave_path}")
+    else:
+        print(f"[models] wave_dl_model.weights.h5 not found at {wave_path}")
+
     DL_READY = len(dl_models) > 0
+    if DL_READY:
+        print(f"[models] EfficientNetB0 drawing models ready: {list(dl_models.keys())}")
 except Exception as e:
     DL_READY = False
-    print(f"[models] Deep Learning models not loaded: {e}")
+    print(f"[models] EfficientNetB0 models not loaded: {e}")
 
-# ── Tablet kinematic model ────────────────────────────────────────────────────
+# ── Tablet kinematic model ─────────────────────────────────────────────────────
 try:
     with open(os.path.join(BASE, "drawing_model.pkl"), "rb") as f:
         dr_art = pickle.load(f)
@@ -63,16 +70,17 @@ try:
 except Exception as e:
     dr_art = None
     DRAWING_READY = False
-    print(f"[models] Drawing model not loaded: {e}")
+    print(f"[models] Tablet drawing model not loaded: {e}")
 
 
 def get_model_accuracies() -> dict:
     """Return accuracy stats for the hero section."""
-    spiral_acc = 92.0 if 'spiral' in dl_models else (round(hog_art["spiral"]["accuracy"] * 100, 0) if HOG_READY else None)
-    wave_acc = 90.0 if 'wave' in dl_models else (round(hog_art["wave"]["accuracy"] * 100, 0) if HOG_READY else None)
-    
+    # EfficientNetB0 is the primary drawing model
+    spiral_acc = 92.0 if 'spiral' in dl_models else (round(hog_art["spiral"]["accuracy"] * 100, 0) if HOG_READY and hog_art else None)
+    wave_acc   = 90.0 if 'wave'   in dl_models else (round(hog_art["wave"]["accuracy"]   * 100, 0) if HOG_READY and hog_art else None)
+
     return {
-        "voice":   round(sp_art["accuracy"] * 100, 1)  if SPEECH_READY  else None,
+        "voice":   round(sp_art["accuracy"] * 100, 1) if SPEECH_READY else None,
         "spiral":  spiral_acc,
         "wave":    wave_acc,
         "tablet":  round(dr_art.get("kin_accuracy", dr_art.get("loo_accuracy", 0)) * 100, 0)

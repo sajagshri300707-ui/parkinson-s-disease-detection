@@ -19,15 +19,26 @@ def predict_voice(file_bytes: bytes, suffix: str) -> dict:
     if not SPEECH_READY:
         raise RuntimeError("Speech model not loaded. Run retrain_librosa.py first.")
 
-    # Write to temp file so Parselmouth/Praat can read it
+    # Write to temp file so we can convert it
     with tempfile.NamedTemporaryFile(delete=False, suffix=suffix) as tmp:
         tmp.write(file_bytes)
         tmp_path = tmp.name
 
+    import soundfile as sf
+    wav_path = tmp_path
+    
     try:
-        feats = extract_features(tmp_path)
+        # Universal Converter: Convert ANY format to .wav
+        if suffix.lower() != ".wav":
+            y, sr = librosa.load(tmp_path, sr=None)
+            wav_path = tmp_path + ".wav"
+            sf.write(wav_path, y, sr)
+            os.unlink(tmp_path) # Delete original non-wav temp file
+            
+        feats = extract_features(wav_path)
     finally:
-        os.unlink(tmp_path)
+        if os.path.exists(wav_path):
+            os.unlink(wav_path)
 
     # Feature vector → scale → select → predict
     vec  = features_to_vector(feats, sp_art["all_features"])

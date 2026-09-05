@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
-import { useAuth } from '../context/AuthContext'
+import { useAuth } from '../context/useAuth'
 
 export default function Login() {
   const navigate = useNavigate()
@@ -93,7 +93,7 @@ export default function Login() {
               required
             />
             <div className="login-forgot">
-              <a href="#forgot">Forgot password?</a>
+              <button type="button" className="login-forgot-btn" onClick={() => alert('Password reset coming soon.')}>Forgot password?</button>
             </div>
           </div>
 

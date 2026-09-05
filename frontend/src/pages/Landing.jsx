@@ -68,7 +68,7 @@ export default function Landing() {
               </div>
               <h3 className="text-xl font-semibold text-white mb-3">Kinesthetic Analysis</h3>
               <p className="text-slate-400 text-sm leading-relaxed">
-                Evaluates Archimedean spiral and wave drawing dynamics using HOG feature extraction to identify motor impairment patterns.
+                Evaluates Archimedean spiral and wave drawing dynamics using CNN feature extraction to identify motor impairment patterns.
               </p>
             </div>
 
