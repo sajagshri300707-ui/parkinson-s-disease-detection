@@ -35,6 +35,9 @@ export default function DiagnosticReport() {
   const [loading, setLoading] = useState(false)
   const [error,   setError]   = useState(null)
 
+  // Voice Assistant Integration
+  const [voiceAssistantResults, setVoiceAssistantResults] = useState(null)
+
   const available = {
     voice:  voiceResult?.risk  ?? null,
     spiral: spiralResult?.risk ?? null,
@@ -43,6 +46,30 @@ export default function DiagnosticReport() {
   }
   const hasAny = Object.values(available).some(v => v !== null)
   const r = fusedResult
+
+  // Update voice assistant when fused results are available
+  if (r && !voiceAssistantResults) {
+    const formattedResults = {
+      voice: voiceResult ? {
+        prediction: voiceResult.risk > 0.5 ? 1 : 0,
+        confidence: voiceResult.confidence || 0.8,
+        risk: voiceResult.risk
+      } : null,
+      drawing: (spiralResult || waveResult) ? {
+        prediction: (spiralResult?.risk || waveResult?.risk) > 0.5 ? 1 : 0,
+        confidence: (spiralResult?.confidence || waveResult?.confidence) || 0.8,
+        risk: (spiralResult?.risk || waveResult?.risk) || 0
+      } : null,
+      tablet: tabletResult ? {
+        prediction: tabletResult.risk > 0.5 ? 1 : 0,
+        confidence: tabletResult.confidence || 0.8,
+        risk: tabletResult.risk
+      } : null,
+      overallRisk: r.risk >= 0.65 ? 'High Risk' : r.risk >= 0.45 ? 'Moderate Risk' : 'Low Risk',
+      confidence: r.confidence || 0.8
+    };
+    setVoiceAssistantResults(formattedResults);
+  }
 
   async function handleGenerate() {
     setLoading(true); setError(null)

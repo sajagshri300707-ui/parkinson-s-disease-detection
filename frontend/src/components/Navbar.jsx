@@ -1,6 +1,7 @@
 import { NavLink, useNavigate } from 'react-router-dom'
 import { useEffect, useState } from 'react'
 import { useAuth } from '../context/AuthContext'
+import { useTheme } from '../context/ThemeContext'
 import { getStatus } from '../api/client'
 
 const TABS = [
@@ -12,6 +13,7 @@ const TABS = [
 export default function Navbar() {
   const navigate = useNavigate()
   const { user, signOut } = useAuth()
+  const { theme, toggleTheme } = useTheme()
   const [status, setStatus] = useState(null)
   const [ready,  setReady]  = useState(false)
 
@@ -31,7 +33,7 @@ export default function Navbar() {
     : 0
 
   return (
-    <nav className="fixed top-0 left-0 right-0 z-50 h-16"
+    <nav className="fixed top-0 left-0 right-0 z-50 h-16 theme-navbar"
       style={{ background:'rgba(2,2,7,0.85)', backdropFilter:'blur(28px)', borderBottom:'1px solid rgba(255,255,255,0.15)' }}>
       <div className="max-w-7xl mx-auto h-full px-6 flex items-center justify-between">
 
@@ -42,7 +44,7 @@ export default function Navbar() {
             🧬
           </div>
           <div>
-            <span className="font-display font-bold text-white text-[15px] tracking-tight">NeuroScan <span style={{ color:'#00d4aa' }}>AI</span></span>
+            <span className="font-display font-bold text-white text-[15px] tracking-tight theme-navbar-brand">NeuroScan <span style={{ color:'#00d4aa' }}>AI</span></span>
           </div>
         </div>
 
@@ -65,7 +67,7 @@ export default function Navbar() {
           ))}
         </div>
 
-        {/* Status */}
+        {/* Right side: status + theme toggle + user */}
         <div className="flex items-center gap-4">
           <div className="flex items-center gap-2 text-xs">
             <span className="relative flex h-2 w-2">
@@ -73,18 +75,43 @@ export default function Navbar() {
               <span className={`relative inline-flex rounded-full h-2 w-2 ${ready?'bg-emerald-400':'bg-slate-600'}`} />
             </span>
             {ready ? (
-              <span className="text-slate-400">
+              <span className="text-slate-400 theme-navbar-text">
                 {modelCount}/3 models <span className="text-teal-600">online</span>
               </span>
             ) : (
-              <span className="text-slate-400">Connecting…</span>
+              <span className="text-slate-400 theme-navbar-text">Connecting…</span>
             )}
           </div>
+
+          {/* ── Theme toggle ── */}
+          <button
+            onClick={toggleTheme}
+            title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+            className="theme-toggle-btn"
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: 6,
+              padding: '5px 12px',
+              borderRadius: 999,
+              fontSize: 13,
+              cursor: 'pointer',
+              transition: 'all 0.2s ease',
+              background: 'rgba(255,255,255,0.07)',
+              border: '1px solid rgba(255,255,255,0.12)',
+              color: 'inherit',
+            }}
+          >
+            <span style={{ fontSize: 15 }}>{theme === 'dark' ? '☀️' : '🌙'}</span>
+            <span style={{ fontSize: 11, fontWeight: 500, letterSpacing: '0.03em' }}>
+              {theme === 'dark' ? 'Light' : 'Dark'}
+            </span>
+          </button>
 
           {/* User Menu */}
           {user && (
             <div className="flex items-center gap-3 pl-3 border-l" style={{ borderColor: 'rgba(255,255,255,0.15)' }}>
-              <span className="text-xs text-slate-400">{user.email}</span>
+              <span className="text-xs text-slate-400 theme-navbar-text">{user.email}</span>
               <button
                 onClick={handleSignOut}
                 className="text-xs text-slate-400 hover:text-white transition-colors px-3 py-1.5 rounded-lg"

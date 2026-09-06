@@ -488,3 +488,221 @@ audio {
   animation: water-ripple-expand 1.5s ease-out forwards;
   z-index: 5;
 }
+
+
+/* ═══════════════════════════════════════════════════════════════
+   THEME SYSTEM
+   All elements transition smoothly between dark ↔ light
+   ═══════════════════════════════════════════════════════════════ */
+
+/* ── Global transition ──────────────────────────────────────── */
+body,
+.theme-dark,
+.theme-light {
+  transition: background 0.3s ease, color 0.3s ease;
+}
+
+.glass,
+.rounded-xl,
+.rounded-2xl,
+.metric-chip,
+.upload-zone,
+.progress-bar,
+.login-card,
+.login-input,
+.login-oauth-btn {
+  transition: background 0.3s ease, border-color 0.3s ease, color 0.3s ease, box-shadow 0.3s ease;
+}
+
+/* ── Dark theme (default — unchanged) ──────────────────────── */
+.theme-dark body,
+body {
+  background-color: var(--bg-base);
+  background-image: url('./assets/nebula-bg.png');
+  color: var(--text);
+}
+
+/* ── Light theme ─────────────────────────────────────────────
+   Applied when .theme-light wraps the entire app
+   ─────────────────────────────────────────────────────────── */
+
+/* Body / background */
+.theme-light body {
+  background-color: #0a0010;
+  background-image: url('/neuron_bg.jpg');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+  color: #e8d5ff;
+}
+
+/* Dark semi-transparent overlay so text stays readable over the neuron image */
+.theme-light::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background: rgba(8, 0, 20, 0.55);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Navbar */
+.theme-light .theme-navbar {
+  background: rgba(10, 0, 25, 0.82) !important;
+  border-bottom: 1px solid rgba(161, 140, 209, 0.25) !important;
+  backdrop-filter: blur(28px) !important;
+}
+
+.theme-light .theme-navbar-brand,
+.theme-light .theme-navbar-text {
+  color: #e8d5ff !important;
+}
+
+/* Nav tab text */
+.theme-light nav .text-slate-400 {
+  color: rgba(220, 200, 255, 0.6) !important;
+}
+.theme-light nav .text-white {
+  color: #ffffff !important;
+}
+
+/* Theme toggle button */
+.theme-light .theme-toggle-btn {
+  background: rgba(161, 140, 209, 0.15) !important;
+  border: 1px solid rgba(161, 140, 209, 0.35) !important;
+  color: #e8d5ff !important;
+}
+
+/* Glass cards */
+.theme-light .glass {
+  background: rgba(30, 5, 60, 0.55) !important;
+  border: 1px solid rgba(161, 140, 209, 0.2) !important;
+  box-shadow: 0 4px 32px rgba(100, 0, 200, 0.15) !important;
+}
+
+/* All rounded cards used inline */
+.theme-light [style*="rgba(255,255,255,0.15)"],
+.theme-light [style*="rgba(255,255,255,0.025)"] {
+  background: rgba(30, 5, 60, 0.55) !important;
+  border-color: rgba(161, 140, 209, 0.2) !important;
+}
+
+/* Heading text */
+.theme-light h1,
+.theme-light h2,
+.theme-light h3,
+.theme-light h4 {
+  color: #ffffff !important;
+}
+
+/* White text stays white */
+.theme-light .text-white {
+  color: #ffffff !important;
+}
+
+/* Body text */
+.theme-light p,
+.theme-light span:not([style*="color"]) {
+  color: #d4b8ff;
+}
+
+/* Muted / slate text */
+.theme-light .text-slate-400 { color: rgba(200, 170, 255, 0.6) !important; }
+.theme-light .text-slate-300 { color: rgba(220, 200, 255, 0.8) !important; }
+.theme-light .text-slate-800 { color: rgba(180, 150, 255, 0.5) !important; }
+
+/* Stat / hero cards */
+.theme-light .glass.glass-hover,
+.theme-light .glass-hover {
+  background: rgba(40, 5, 80, 0.5) !important;
+  border: 1px solid rgba(161, 140, 209, 0.3) !important;
+}
+
+/* Stat value */
+.theme-light .glass-hover .font-display {
+  color: #ffffff !important;
+}
+
+/* Badge "MULTI-MODAL AI DIAGNOSTICS" */
+.theme-light [style*="rgba(0,212,170,0.08)"] {
+  background: rgba(161, 140, 209, 0.15) !important;
+  border-color: rgba(161, 140, 209, 0.4) !important;
+  color: #c4a8ff !important;
+}
+
+/* Gradient text */
+.theme-light .gradient-text-white {
+  background: linear-gradient(135deg, #ffffff, #c4a8ff);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* Upload zone */
+.theme-light .upload-zone {
+  background: rgba(30, 5, 60, 0.45) !important;
+  border-color: rgba(161, 140, 209, 0.35) !important;
+}
+.theme-light .upload-zone:hover,
+.theme-light .upload-zone.drag-over {
+  background: rgba(50, 10, 100, 0.55) !important;
+  border-color: rgba(161, 140, 209, 0.6) !important;
+}
+
+/* Progress bar track */
+.theme-light .progress-bar {
+  background: rgba(161, 140, 209, 0.1) !important;
+}
+
+/* Divider */
+.theme-light .theme-divider {
+  background: linear-gradient(90deg, transparent, rgba(161, 140, 209, 0.2), transparent) !important;
+}
+
+/* Footer */
+.theme-light .theme-footer {
+  border-color: rgba(161, 140, 209, 0.15) !important;
+}
+.theme-light .theme-footer-text {
+  color: rgba(200, 170, 255, 0.7) !important;
+}
+
+/* Metric chips */
+.theme-light .metric-chip {
+  box-shadow: 0 2px 12px rgba(120, 0, 200, 0.15);
+}
+
+/* Recharts tooltip */
+.theme-light .recharts-tooltip-wrapper .recharts-default-tooltip {
+  background: rgba(20, 0, 40, 0.95) !important;
+  border: 1px solid rgba(161, 140, 209, 0.3) !important;
+  color: #e8d5ff !important;
+}
+
+/* Orbs — more vivid through the dark overlay */
+.theme-light .fixed.inset-0 > div:nth-child(1) { opacity: 1.2; }
+.theme-light .fixed.inset-0 > div:nth-child(2) { opacity: 1.2; }
+.theme-light .fixed.inset-0 > div:nth-child(3) { opacity: 1.0; }
+
+/* Nav tab container */
+.theme-light nav [style*="rgba(255,255,255,0.15)"] {
+  background: rgba(161, 140, 209, 0.1) !important;
+  border-color: rgba(161, 140, 209, 0.2) !important;
+}
+
+/* Border-l separator in navbar user section */
+.theme-light .border-l {
+  border-color: rgba(161, 140, 209, 0.2) !important;
+}
+
+/* Audio element */
+.theme-light audio {
+  filter: invert(0.85) hue-rotate(220deg) saturate(0.5) brightness(0.9);
+  border: 1px solid rgba(161, 140, 209, 0.2);
+}
+
+/* Scrollbar */
+.theme-light ::-webkit-scrollbar-thumb {
+  background: rgba(161, 140, 209, 0.2);
+}

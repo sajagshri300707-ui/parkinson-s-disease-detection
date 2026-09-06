@@ -87,8 +87,26 @@ export default function DrawingAnalysis() {
   const [files,     setFiles]     = useState({ spiral:null, wave:null, tablet:null })
   const [previews,  setPreviews]  = useState({ spiral:null, wave:null })
 
+  // Voice Assistant Integration
+  const [voiceAssistantResults, setVoiceAssistantResults] = useState(null)
+
   const getR = t => t==='spiral' ? spiralResult : t==='wave' ? waveResult : tabletResult
   const setR = (t, v) => t==='spiral' ? setSpiralResult(v) : t==='wave' ? setWaveResult(v) : setTabletResult(v)
+
+  // Update voice assistant when results change
+  const currentResult = getR(activeTab)
+  if (currentResult && !voiceAssistantResults) {
+    const formattedResults = {
+      drawing: {
+        prediction: currentResult.risk > 0.5 ? 1 : 0,
+        confidence: currentResult.confidence || 0.8,
+        risk: currentResult.risk
+      },
+      overallRisk: currentResult.risk >= 0.65 ? 'High Risk' : currentResult.risk >= 0.45 ? 'Moderate Risk' : 'Low Risk',
+      confidence: currentResult.confidence || 0.8
+    };
+    setVoiceAssistantResults(formattedResults);
+  }
 
   async function handleFile(f, tab) {
     setFiles(p => ({ ...p, [tab]:f }))

@@ -94,6 +94,25 @@ export default function VoiceAnalysis() {
   const [audioUrl, setAudioUrl] = useState(null)
   const [file,     setFile]     = useState(null)
 
+  // Voice Assistant Integration
+  const [voiceAssistantResults, setVoiceAssistantResults] = useState(null)
+
+  // Update voice assistant when results change
+  useEffect(() => {
+    if (voiceResult) {
+      const formattedResults = {
+        voice: {
+          prediction: voiceResult.risk > 0.5 ? 1 : 0,
+          confidence: voiceResult.confidence || 0.8,
+          risk: voiceResult.risk
+        },
+        overallRisk: voiceResult.risk >= 0.65 ? 'High Risk' : voiceResult.risk >= 0.45 ? 'Moderate Risk' : 'Low Risk',
+        confidence: voiceResult.confidence || 0.8
+      };
+      setVoiceAssistantResults(formattedResults);
+    }
+  }, [voiceResult]);
+
   async function handleFile(f) {
     setFile(f); setAudioUrl(URL.createObjectURL(f))
     setVoiceResult(null); setError(null)
