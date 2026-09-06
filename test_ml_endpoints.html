@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>🤖 ML Model Test - NeuroScan AI</title>
+    <style>
+        body { 
+            font-family: system-ui; 
+            padding: 20px; 
+            background: #0f172a; 
+            color: white; 
+            max-width: 800px; 
+            margin: 0 auto; 
+        }
+        .test-section { 
+            margin: 20px 0; 
+            padding: 20px; 
+            background: rgba(255,255,255,0.05); 
+            border-radius: 12px; 
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        .test-result { 
+            padding: 12px; 
+            margin: 10px 0; 
+            border-radius: 8px; 
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+        }
+        .success { background: #064e3b; border-left: 4px solid #10b981; }
+        .error { background: #7f1d1d; border-left: 4px solid #ef4444; }
+        .info { background: #1e3a8a; border-left: 4px solid #3b82f6; }
+        .warning { background: #92400e; border-left: 4px solid #f59e0b; }
+        
+        button { 
+            padding: 12px 20px; 
+            margin: 5px; 
+            border-radius: 8px; 
+            border: none; 
+            cursor: pointer; 
+            font-size: 14px; 
+            font-weight: 500;
+            background: linear-gradient(135deg, #a18cd1, #5433ff);
+            color: white;
+        }
+        button:hover { opacity: 0.88; transform: scale(1.02); }
+        button:disabled { opacity: 0.5; cursor: not-allowed; }
+        
+        input[type="file"] {
+            padding: 10px;
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 6px;
+            color: white;
+            width: 100%;
+            margin: 10px 0;
+        }
+        
+        .status-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 15px 0;
+        }
+        
+        .model-status {
+            padding: 15px;
+            background: rgba(255,255,255,0.03);
+            border-radius: 8px;
+            text-align: center;
+        }
+        
+        .model-ready { border: 2px solid #10b981; }
+        .model-not-ready { border: 2px solid #ef4444; }
+        
+        .accuracy {
+            font-size: 24px;
+            font-weight: bold;
+            color: #a18cd1;
+        }
+    </style>
+</head>
+<body>
+    <h1>🤖 NeuroScan AI - ML Model Test Dashboard</h1>
+    
+    <div class="test-section">
+        <h3>🔍 Model Status Check</h3>
+        <button onclick="checkModelStatus()">Check All Models</button>
+        <div id="model-status"></div>
+    </div>
+
+    <div class="test-section">
+        <h3>🎤 Voice Analysis Test</h3>
+        <p>Upload an audio file (WAV, MP3, etc.) to test voice biomarker analysis:</p>
+        <input type="file" id="voiceFile" accept=".wav,.mp3,.ogg,.flac,.m4a">
+        <button onclick="testVoiceAnalysis()">Test Voice Model</button>
+        <div id="voice-result"></div>
+    </div>
+
+    <div class="test-section">
+        <h3>✏️ Drawing Analysis Test</h3>
+        <p>Upload a spiral or wave drawing image to test drawing analysis:</p>
+        <input type="file" id="drawingFile" accept=".jpg,.jpeg,.png,.bmp">
+        <select id="drawType">
+            <option value="spiral">Spiral Drawing</option>
+            <option value="wave">Wave Drawing</option>
+        </select>
+        <button onclick="testDrawingAnalysis()">Test Drawing Model</button>
+        <div id="drawing-result"></div>
+    </div>
+
+    <div class="test-section">
+        <h3>📱 Tablet Analysis Test</h3>
+        <p>Upload kinematic data (JSON or text file) to test tablet analysis:</p>
+        <input type="file" id="tabletFile" accept=".json,.txt">
+        <button onclick="testTabletAnalysis()">Test Tablet Model</button>
+        <div id="tablet-result"></div>
+    </div>
+
+    <div class="test-section">
+        <h3>🔗 API Endpoints Test</h3>
+        <button onclick="testAllEndpoints()">Test All API Endpoints</button>
+        <div id="api-result"></div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:8000';
+        
+        async function checkModelStatus() {
+            const resultEl = document.getElementById('model-status');
+            resultEl.innerHTML = '<div class="info test-result">🔄 Checking model status...</div>';
+            
+            try {
+                const response = await fetch(`${API_BASE}/status`);
+                const data = await response.json();
+                
+                const statusHtml = `
+                    <div class="status-grid">
+                        <div class="model-status ${data.models_loaded.voice ? 'model-ready' : 'model-not-ready'}">
+                            <h4>🎤 Voice Model</h4>
+                            <div class="accuracy">${data.accuracies.voice || 'N/A'}%</div>
+                            <div>${data.models_loaded.voice ? '✅ Ready' : '❌ Not Ready'}</div>
+                        </div>
+                        
+                        <div class="model-status ${data.models_loaded.drawing ? 'model-ready' : 'model-not-ready'}">
+                            <h4>✏️ Drawing Model</h4>
+                            <div class="accuracy">${data.accuracies.spiral || 'N/A'}%</div>
+                            <div>${data.models_loaded.drawing ? '✅ Ready' : '❌ Not Ready'}</div>
+                        </div>
+                        
+                        <div class="model-status ${data.models_loaded.drawing ? 'model-ready' : 'model-not-ready'}">
+                            <h4>📱 Tablet Model</h4>
+                            <div class="accuracy">${data.accuracies.tablet || 'N/A'}%</div>
+                            <div>${data.models_loaded.drawing ? '✅ Ready' : '❌ Not Ready'}</div>
+                        </div>
+                        
+                        <div class="model-status ${data.models_loaded.deep_learning ? 'model-ready' : 'model-not-ready'}">
+                            <h4>🧠 Deep Learning</h4>
+                            <div class="accuracy">${data.models_loaded.deep_learning ? '90%' : 'N/A'}</div>
+                            <div>${data.models_loaded.deep_learning ? '✅ Ready' : '❌ TensorFlow Missing'}</div>
+                        </div>
+                    </div>
+                `;
+                
+                resultEl.innerHTML = `
+                    <div class="success test-result">
+                        ✅ Model status retrieved successfully!
+                        <br><strong>Message:</strong> ${data.message}
+                    </div>
+                    ${statusHtml}
+                `;
+                
+            } catch (error) {
+                resultEl.innerHTML = `<div class="error test-result">❌ Failed to check model status: ${error.message}</div>`;
+            }
+        }
+
+        async function testVoiceAnalysis() {
+            const fileInput = document.getElementById('voiceFile');
+            const resultEl = document.getElementById('voice-result');
+            
+            if (!fileInput.files[0]) {
+                resultEl.innerHTML = '<div class="warning test-result">⚠️ Please select an audio file first</div>';
+                return;
+            }
+            
+            resultEl.innerHTML = '<div class="info test-result">🔄 Processing voice analysis...</div>';
+            
+            try {
+                const formData = new FormData();
+                formData.append('file', fileInput.files[0]);
+                
+                const response = await fetch(`${API_BASE}/analyse/voice`, {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
+                
+                const result = await response.json();
+                
+                resultEl.innerHTML = `
+                    <div class="success test-result">
+                        ✅ Voice analysis completed successfully!
+                        <br><strong>Prediction:</strong> ${result.prediction || result.class}
+                        <br><strong>Confidence:</strong> ${result.confidence ? (result.confidence * 100).toFixed(1) + '%' : 'N/A'}
+                        <br><strong>Features extracted:</strong> ${result.features_count || Object.keys(result).length} features
+                    </div>
+                    <div class="info test-result">
+                        <strong>Full Result:</strong><br>
+                        <pre>${JSON.stringify(result, null, 2)}</pre>
+                    </div>
+                `;
+                
+            } catch (error) {
+                resultEl.innerHTML = `<div class="error test-result">❌ Voice analysis failed: ${error.message}</div>`;
+            }
+        }
+
+        async function testDrawingAnalysis() {
+            const fileInput = document.getElementById('drawingFile');
+            const drawType = document.getElementById('drawType').value;
+            const resultEl = document.getElementById('drawing-result');
+            
+            if (!fileInput.files[0]) {
+                resultEl.innerHTML = '<div class="warning test-result">⚠️ Please select an image file first</div>';
+                return;
+            }
+            
+            resultEl.innerHTML = '<div class="info test-result">🔄 Processing drawing analysis...</div>';
+            
+            try {
+                const formData = new FormData();
+                formData.append('file', fileInput.files[0]);
+                
+                const response = await fetch(`${API_BASE}/analyse/drawing?draw_type=${drawType}`, {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
+                
+                const result = await response.json();
+                
+                resultEl.innerHTML = `
+                    <div class="success test-result">
+                        ✅ Drawing analysis completed successfully!
+                        <br><strong>Type:</strong> ${drawType}
+                        <br><strong>Prediction:</strong> ${result.prediction || result.class}
+                        <br><strong>Confidence:</strong> ${result.confidence ? (result.confidence * 100).toFixed(1) + '%' : 'N/A'}
+                        <br><strong>Model:</strong> ${result.model_type || 'HOG + RandomForest'}
+                    </div>
+                    <div class="info test-result">
+                        <strong>Full Result:</strong><br>
+                        <pre>${JSON.stringify(result, null, 2)}</pre>
+                    </div>
+                `;
+                
+            } catch (error) {
+                resultEl.innerHTML = `<div class="error test-result">❌ Drawing analysis failed: ${error.message}</div>`;
+            }
+        }
+
+        async function testTabletAnalysis() {
+            const fileInput = document.getElementById('tabletFile');
+            const resultEl = document.getElementById('tablet-result');
+            
+            if (!fileInput.files[0]) {
+                resultEl.innerHTML = '<div class="warning test-result">⚠️ Please select a data file first</div>';
+                return;
+            }
+            
+            resultEl.innerHTML = '<div class="info test-result">🔄 Processing tablet analysis...</div>';
+            
+            try {
+                const formData = new FormData();
+                formData.append('file', fileInput.files[0]);
+                
+                const response = await fetch(`${API_BASE}/analyse/tablet`, {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
+                
+                const result = await response.json();
+                
+                resultEl.innerHTML = `
+                    <div class="success test-result">
+                        ✅ Tablet analysis completed successfully!
+                        <br><strong>Prediction:</strong> ${result.prediction || result.class}
+                        <br><strong>Confidence:</strong> ${result.confidence ? (result.confidence * 100).toFixed(1) + '%' : 'N/A'}
+                        <br><strong>Kinematic features:</strong> ${result.features_count || 'Processed'}
+                    </div>
+                    <div class="info test-result">
+                        <strong>Full Result:</strong><br>
+                        <pre>${JSON.stringify(result, null, 2)}</pre>
+                    </div>
+                `;
+                
+            } catch (error) {
+                resultEl.innerHTML = `<div class="error test-result">❌ Tablet analysis failed: ${error.message}</div>`;
+            }
+        }
+
+        async function testAllEndpoints() {
+            const resultEl = document.getElementById('api-result');
+            resultEl.innerHTML = '<div class="info test-result">🔄 Testing all API endpoints...</div>';
+            
+            const endpoints = [
+                { name: 'Status', url: '/status', method: 'GET' },
+                { name: 'Root', url: '/', method: 'GET' },
+                { name: 'API Docs', url: '/docs', method: 'GET' },
+                { name: 'API Meta Status', url: '/api/status', method: 'GET' }
+            ];
+            
+            let results = [];
+            
+            for (const endpoint of endpoints) {
+                try {
+                    const response = await fetch(`${API_BASE}${endpoint.url}`);
+                    results.push({
+                        name: endpoint.name,
+                        status: response.ok ? '✅ OK' : `❌ ${response.status}`,
+                        url: endpoint.url
+                    });
+                } catch (error) {
+                    results.push({
+                        name: endpoint.name,
+                        status: `❌ Error: ${error.message}`,
+                        url: endpoint.url
+                    });
+                }
+            }
+            
+            const resultsHtml = results.map(r => `
+                <div class="test-result ${r.status.includes('✅') ? 'success' : 'error'}">
+                    <strong>${r.name}</strong>: ${r.status}<br>
+                    <small>Endpoint: ${r.url}</small>
+                </div>
+            `).join('');
+            
+            resultEl.innerHTML = `
+                <div class="info test-result">
+                    🔍 API Endpoint Test Results:
+                </div>
+                ${resultsHtml}
+            `;
+        }
+
+        // Auto-load model status on page load
+        window.addEventListener('load', () => {
+            checkModelStatus();
+        });
+    </script>
+</body>
+</html>

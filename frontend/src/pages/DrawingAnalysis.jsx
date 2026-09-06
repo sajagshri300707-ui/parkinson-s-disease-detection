@@ -99,11 +99,21 @@ export default function DrawingAnalysis() {
   async function handleAnalyse(tab) {
     const f = files[tab]; if (!f) return
     setLoading(true); setError(null)
+    
+    // Add timeout protection like VoiceAnalysis
+    const timeoutPromise = new Promise((_, reject) =>
+      setTimeout(() => reject(new Error('Request timeout - please try with a smaller file')), 60000)
+    )
+    
     try {
-      const { data } = tab === 'tablet' ? await analyseTablet(f) : await analyseDrawing(f, tab)
+      const analysisPromise = tab === 'tablet' ? analyseTablet(f) : analyseDrawing(f, tab)
+      const { data } = await Promise.race([analysisPromise, timeoutPromise])
+      
+      console.log(`${tab} analysis result:`, data) // Debug log
       setR(tab, data)
     } catch (e) {
-      setError(e.response?.data?.detail || e.message)
+      console.error(`${tab} analysis error:`, e) // Debug log
+      setError(e.response?.data?.detail || e.message || 'Analysis failed - please try again')
     } finally { setLoading(false) }
   }
 

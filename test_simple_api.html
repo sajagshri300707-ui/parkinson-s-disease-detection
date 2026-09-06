@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Simple API Test - NeuroScan AI</title>
+    <style>
+        body { font-family: system-ui; padding: 20px; background: #0f172a; color: white; }
+        .test-result { padding: 12px; margin: 10px 0; border-radius: 8px; font-family: monospace; }
+        .success { background: #064e3b; border-left: 4px solid #10b981; }
+        .error { background: #7f1d1d; border-left: 4px solid #ef4444; }
+        .info { background: #1e3a8a; border-left: 4px solid #3b82f6; }
+        button { padding: 12px 20px; margin: 5px; background: #5433ff; color: white; border: none; border-radius: 8px; cursor: pointer; }
+        input[type="file"] { padding: 10px; background: rgba(255,255,255,0.1); color: white; border: 1px solid rgba(255,255,255,0.2); border-radius: 6px; width: 100%; margin: 10px 0; }
+        pre { background: rgba(0,0,0,0.3); padding: 10px; border-radius: 6px; overflow-x: auto; font-size: 12px; }
+    </style>
+</head>
+<body>
+    <h1>🧪 Simple API Test</h1>
+    
+    <div class="info test-result">
+        <h3>Step 1: Test API Status</h3>
+        <button onclick="testStatus()">Test Status Endpoint</button>
+        <div id="status-result"></div>
+    </div>
+
+    <div class="info test-result">
+        <h3>Step 2: Test Voice API with Dummy Data</h3>
+        <button onclick="testVoiceDummy()">Test with Dummy File</button>
+        <div id="voice-dummy-result"></div>
+    </div>
+
+    <div class="info test-result">
+        <h3>Step 3: Test Voice API with Real File</h3>
+        <input type="file" id="voiceFile" accept=".wav,.mp3,.ogg,.flac,.m4a">
+        <button onclick="testVoiceReal()">Test with Real File</button>
+        <div id="voice-real-result"></div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:8000';
+
+        async function testStatus() {
+            const resultEl = document.getElementById('status-result');
+            resultEl.innerHTML = '<div class="info test-result">🔄 Testing status endpoint...</div>';
+            
+            try {
+                const response = await fetch(`${API_BASE}/status`);
+                const data = await response.json();
+                
+                if (response.ok) {
+                    resultEl.innerHTML = `
+                        <div class="success test-result">
+                            ✅ Status endpoint working!
+                            <pre>${JSON.stringify(data, null, 2)}</pre>
+                        </div>
+                    `;
+                } else {
+                    resultEl.innerHTML = `
+                        <div class="error test-result">
+                            ❌ Status failed: HTTP ${response.status}
+                            <pre>${await response.text()}</pre>
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                resultEl.innerHTML = `
+                    <div class="error test-result">
+                        ❌ Status error: ${error.message}
+                    </div>
+                `;
+            }
+        }
+
+        async function testVoiceDummy() {
+            const resultEl = document.getElementById('voice-dummy-result');
+            resultEl.innerHTML = '<div class="info test-result">🔄 Testing voice API with dummy data...</div>';
+            
+            try {
+                // Create a dummy audio file blob
+                const dummyAudio = new Blob(['dummy audio data'], { type: 'audio/wav' });
+                const formData = new FormData();
+                formData.append('file', dummyAudio, 'test.wav');
+                
+                const response = await fetch(`${API_BASE}/analyse/voice`, {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const responseText = await response.text();
+                
+                if (response.ok) {
+                    try {
+                        const data = JSON.parse(responseText);
+                        resultEl.innerHTML = `
+                            <div class="success test-result">
+                                ✅ Voice API responded successfully!
+                                <pre>${JSON.stringify(data, null, 2)}</pre>
+                            </div>
+                        `;
+                    } catch (parseError) {
+                        resultEl.innerHTML = `
+                            <div class="success test-result">
+                                ✅ Voice API responded (non-JSON):
+                                <pre>${responseText}</pre>
+                            </div>
+                        `;
+                    }
+                } else {
+                    resultEl.innerHTML = `
+                        <div class="error test-result">
+                            ❌ Voice API failed: HTTP ${response.status}
+                            <pre>${responseText}</pre>
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                resultEl.innerHTML = `
+                    <div class="error test-result">
+                        ❌ Voice API error: ${error.message}
+                    </div>
+                `;
+            }
+        }
+
+        async function testVoiceReal() {
+            const fileInput = document.getElementById('voiceFile');
+            const resultEl = document.getElementById('voice-real-result');
+            
+            if (!fileInput.files[0]) {
+                resultEl.innerHTML = '<div class="error test-result">❌ Please select an audio file first</div>';
+                return;
+            }
+            
+            resultEl.innerHTML = '<div class="info test-result">🔄 Testing voice API with real file...</div>';
+            
+            try {
+                const formData = new FormData();
+                formData.append('file', fileInput.files[0]);
+                
+                const response = await fetch(`${API_BASE}/analyse/voice`, {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const responseText = await response.text();
+                
+                if (response.ok) {
+                    try {
+                        const data = JSON.parse(responseText);
+                        resultEl.innerHTML = `
+                            <div class="success test-result">
+                                ✅ Voice analysis completed!
+                                <br><strong>File:</strong> ${fileInput.files[0].name}
+                                <br><strong>Size:</strong> ${(fileInput.files[0].size / 1024).toFixed(1)} KB
+                                <pre>${JSON.stringify(data, null, 2)}</pre>
+                            </div>
+                        `;
+                    } catch (parseError) {
+                        resultEl.innerHTML = `
+                            <div class="success test-result">
+                                ✅ Voice API responded (non-JSON):
+                                <pre>${responseText}</pre>
+                            </div>
+                        `;
+                    }
+                } else {
+                    resultEl.innerHTML = `
+                        <div class="error test-result">
+                            ❌ Voice analysis failed: HTTP ${response.status}
+                            <pre>${responseText}</pre>
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                resultEl.innerHTML = `
+                    <div class="error test-result">
+                        ❌ Voice analysis error: ${error.message}
+                    </div>
+                `;
+            }
+        }
+
+        // Auto-run status test on load
+        window.addEventListener('load', () => {
+            testStatus();
+        });
+    </script>
+</body>
+</html>

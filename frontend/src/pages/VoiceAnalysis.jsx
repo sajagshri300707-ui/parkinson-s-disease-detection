@@ -102,8 +102,17 @@ export default function VoiceAnalysis() {
   async function handleAnalyse() {
     if (!file) return
     setLoading(true); setError(null); setSaveSuccess(false)
+    
+    // Add timeout protection
+    const timeoutPromise = new Promise((_, reject) =>
+      setTimeout(() => reject(new Error('Request timeout - please try with a smaller file')), 60000)
+    )
+    
     try {
-      const { data } = await analyseVoice(file)
+      const analysisPromise = analyseVoice(file)
+      const { data } = await Promise.race([analysisPromise, timeoutPromise])
+      
+      console.log('Voice analysis result:', data) // Debug log
       setVoiceResult(data)
 
       // Save to database if user is authenticated
@@ -130,7 +139,8 @@ export default function VoiceAnalysis() {
         setSaving(false)
       }
     } catch (e) {
-      setError(e.response?.data?.detail || e.message)
+      console.error('Voice analysis error:', e) // Debug log
+      setError(e.response?.data?.detail || e.message || 'Analysis failed - please try again')
     } finally { setLoading(false) }
   }
 

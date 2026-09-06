@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Frontend Diagnostic - NeuroScan AI</title>
+    <style>
+        body { font-family: system-ui; padding: 20px; background: #0f172a; color: white; }
+        .test-result { padding: 12px; margin: 10px 0; border-radius: 8px; }
+        .success { background: #064e3b; border-left: 4px solid #10b981; }
+        .error { background: #7f1d1d; border-left: 4px solid #ef4444; }
+        .info { background: #1e3a8a; border-left: 4px solid #3b82f6; }
+        button { padding: 12px 20px; margin: 5px; background: #5433ff; color: white; border: none; border-radius: 8px; cursor: pointer; }
+        iframe { width: 100%; height: 600px; border: 1px solid rgba(255,255,255,0.2); border-radius: 8px; margin: 20px 0; }
+    </style>
+</head>
+<body>
+    <h1>🔍 Frontend Diagnostic Tool</h1>
+    
+    <div class="info test-result">
+        <h3>Frontend Status Check</h3>
+        <button onclick="checkFrontend()">Test Frontend Connection</button>
+        <button onclick="checkAPI()">Test Backend API</button>
+        <button onclick="openFrontendFrame()">Open Frontend in Frame</button>
+        <div id="diagnostic-result"></div>
+    </div>
+
+    <div id="frontend-frame-container"></div>
+
+    <script>
+        async function checkFrontend() {
+            const resultEl = document.getElementById('diagnostic-result');
+            resultEl.innerHTML = '<div class="info test-result">🔄 Testing frontend connection...</div>';
+            
+            try {
+                const response = await fetch('http://localhost:5173/');
+                const text = await response.text();
+                
+                if (response.ok) {
+                    resultEl.innerHTML = `
+                        <div class="success test-result">
+                            ✅ Frontend is responding on http://localhost:5173/
+                            <br><small>Response size: ${text.length} characters</small>
+                        </div>
+                    `;
+                } else {
+                    resultEl.innerHTML = `
+                        <div class="error test-result">
+                            ❌ Frontend error: HTTP ${response.status}
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                resultEl.innerHTML = `
+                    <div class="error test-result">
+                        ❌ Cannot reach frontend: ${error.message}
+                        <br><small>Make sure frontend is running on http://localhost:5173/</small>
+                    </div>
+                `;
+            }
+        }
+
+        async function checkAPI() {
+            const resultEl = document.getElementById('diagnostic-result');
+            resultEl.innerHTML = '<div class="info test-result">🔄 Testing backend API...</div>';
+            
+            try {
+                const response = await fetch('http://localhost:8000/status');
+                const data = await response.json();
+                
+                if (response.ok) {
+                    resultEl.innerHTML = `
+                        <div class="success test-result">
+                            ✅ Backend API is working on http://localhost:8000/
+                            <br><strong>Voice Model:</strong> ${data.models_loaded.voice ? '✅ Ready' : '❌ Not Ready'}
+                            <br><strong>Drawing Model:</strong> ${data.models_loaded.drawing ? '✅ Ready' : '❌ Not Ready'}
+                            <br><strong>Accuracies:</strong> Voice: ${data.accuracies.voice}%, Drawing: ${data.accuracies.spiral}%
+                        </div>
+                    `;
+                } else {
+                    resultEl.innerHTML = `
+                        <div class="error test-result">
+                            ❌ Backend API error: HTTP ${response.status}
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                resultEl.innerHTML = `
+                    <div class="error test-result">
+                        ❌ Cannot reach backend API: ${error.message}
+                        <br><small>Make sure backend is running on http://localhost:8000/</small>
+                    </div>
+                `;
+            }
+        }
+
+        function openFrontendFrame() {
+            const container = document.getElementById('frontend-frame-container');
+            container.innerHTML = `
+                <h3>📱 Frontend Preview</h3>
+                <iframe src="http://localhost:5173/" onload="frameLoaded()" onerror="frameError()"></iframe>
+                <div id="frame-status"></div>
+            `;
+        }
+
+        function frameLoaded() {
+            document.getElementById('frame-status').innerHTML = 
+                '<div class="success test-result">✅ Frontend loaded successfully in frame</div>';
+        }
+
+        function frameError() {
+            document.getElementById('frame-status').innerHTML = 
+                '<div class="error test-result">❌ Frontend failed to load in frame</div>';
+        }
+
+        // Auto-run diagnostics on load
+        window.addEventListener('load', () => {
+            checkFrontend();
+            setTimeout(checkAPI, 1000);
+        });
+    </script>
+</body>
+</html>

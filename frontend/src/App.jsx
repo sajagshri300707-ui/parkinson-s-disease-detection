@@ -10,6 +10,7 @@ import Signup from './pages/Signup'
 import VoiceAnalysis from './pages/VoiceAnalysis'
 import DrawingAnalysis from './pages/DrawingAnalysis'
 import DiagnosticReport from './pages/DiagnosticReport'
+import TestPage from './pages/TestPage'
 
 // Layout component for the main dashboard
 function DashboardLayout() {
@@ -60,6 +61,9 @@ export default function App() {
                 <Route path="drawing" element={<DrawingAnalysis />} />
                 <Route path="report" element={<DiagnosticReport />} />
               </Route>
+              
+              {/* Debug test page - remove in production */}
+              <Route path="/test" element={<TestPage />} />
             </Routes>
 
 

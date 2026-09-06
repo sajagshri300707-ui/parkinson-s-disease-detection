@@ -1,0 +1,36 @@
+{
+  "drawing_data": [
+    {
+      "x": 100,
+      "y": 200, 
+      "pressure": 0.5,
+      "timestamp": 0
+    },
+    {
+      "x": 105,
+      "y": 205,
+      "pressure": 0.6,
+      "timestamp": 0.1
+    },
+    {
+      "x": 110,
+      "y": 210,
+      "pressure": 0.4,
+      "timestamp": 0.2
+    },
+    {
+      "x": 115,
+      "y": 220,
+      "pressure": 0.7,
+      "timestamp": 0.3
+    },
+    {
+      "x": 120,
+      "y": 225,
+      "pressure": 0.3,
+      "timestamp": 0.4
+    }
+  ],
+  "duration": 0.4,
+  "task_type": "spiral"
+}
