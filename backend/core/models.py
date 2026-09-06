@@ -2,7 +2,7 @@
 Load all ML models once at startup and expose them as module-level singletons.
 FastAPI calls these directly — no reloading per request.
 """
-import os, pickle
+import os, pickle, sys
 
 BASE = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # core -> backend -> project root
 
@@ -32,7 +32,6 @@ try:
     import sys
     import tensorflow as tf
 
-    # Add root dir to sys.path to import train_dl_model
     if BASE not in sys.path:
         sys.path.insert(0, BASE)
     from train_dl_model import build_model
@@ -72,17 +71,54 @@ except Exception as e:
     DRAWING_READY = False
     print(f"[models] Tablet drawing model not loaded: {e}")
 
+# ── Gait 1D-CNN model ─────────────────────────────────────────────────────────
+gait_cnn_model = None
+try:
+    with open(os.path.join(BASE, "gait_cnn_model.pkl"), "rb") as f:
+        gait_art = pickle.load(f)
+
+    # Load the actual Keras model weights
+    weights_path = gait_art.get("weights_path", os.path.join(BASE, "gait_cnn_model.weights.h5"))
+    if os.path.exists(weights_path):
+        import tensorflow as tf
+        if BASE not in sys.path:
+            sys.path.insert(0, BASE)
+        from train_gait_model import build_gait_cnn
+        input_shape = gait_art.get("input_shape", (1000, 18))
+        gait_cnn_model = build_gait_cnn(input_shape=input_shape)
+        gait_cnn_model.load_weights(weights_path)
+        GAIT_READY = True
+        print(f"[models] Gait 1D-CNN loaded — acc={gait_art['test_accuracy']*100:.1f}% AUC={gait_art['test_auc']:.3f}")
+    else:
+        print(f"[models] Gait CNN weights not found at {weights_path}")
+        GAIT_READY = False
+except Exception as e:
+    gait_art = None
+    GAIT_READY = False
+    print(f"[models] Gait model not loaded: {e}")
+
+# ── Finger Tapping model ───────────────────────────────────────────────────────
+try:
+    with open(os.path.join(BASE, "tapping_model.pkl"), "rb") as f:
+        tap_art = pickle.load(f)
+    TAPPING_READY = True
+    print(f"[models] Tapping model loaded — acc={tap_art['accuracy']*100:.1f}% AUC={tap_art['auc']:.3f}")
+except Exception as e:
+    tap_art = None
+    TAPPING_READY = False
+    print(f"[models] Tapping model not loaded: {e}")
+
 
 def get_model_accuracies() -> dict:
-    """Return accuracy stats for the hero section."""
-    # EfficientNetB0 is the primary drawing model
+    """Return accuracy stats for the hero/status section."""
     spiral_acc = 92.0 if 'spiral' in dl_models else (round(hog_art["spiral"]["accuracy"] * 100, 0) if HOG_READY and hog_art else None)
     wave_acc   = 90.0 if 'wave'   in dl_models else (round(hog_art["wave"]["accuracy"]   * 100, 0) if HOG_READY and hog_art else None)
 
     return {
-        "voice":   round(sp_art["accuracy"] * 100, 1) if SPEECH_READY else None,
+        "voice":   round(sp_art["accuracy"] * 100, 1)  if SPEECH_READY  else None,
         "spiral":  spiral_acc,
         "wave":    wave_acc,
-        "tablet":  round(dr_art.get("kin_accuracy", dr_art.get("loo_accuracy", 0)) * 100, 0)
-                   if DRAWING_READY else None,
+        "tablet":  round(dr_art.get("kin_accuracy", dr_art.get("loo_accuracy", 0)) * 100, 0) if DRAWING_READY else None,
+        "gait":    round(gait_art["test_accuracy"] * 100, 1) if GAIT_READY else None,
+        "tapping": round(tap_art["auc"] * 100, 1)  if TAPPING_READY else None,
     }

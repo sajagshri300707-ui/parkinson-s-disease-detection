@@ -4,9 +4,11 @@ import { useAuth } from '../context/useAuth'
 import { getStatus } from '../api/client'
 
 const TABS = [
-  { to:'/analyze',         icon:'🎙️', label:'Voice'   },
-  { to:'/analyze/drawing', icon:'✍️',  label:'Drawing' },
-  { to:'/analyze/report',  icon:'📊',  label:'Report'  },
+  { to:'/analyze',          icon:'🎙️', label:'Voice'    },
+  { to:'/analyze/drawing',  icon:'✍️',  label:'Drawing'  },
+  { to:'/analyze/gait',     icon:'🚶', label:'Gait'     },
+  { to:'/analyze/tapping',  icon:'👆', label:'Tapping'  },
+  { to:'/analyze/report',   icon:'📊', label:'Report'   },
 ]
 
 export default function Navbar() {
@@ -16,9 +18,13 @@ export default function Navbar() {
   const [ready,  setReady]  = useState(false)
 
   useEffect(() => {
-    getStatus()
-      .then(r => { setStatus(r.data); setReady(true) })
-      .catch(() => setReady(false))
+    const fetch = () =>
+      getStatus()
+        .then(r => { setStatus(r.data); setReady(true) })
+        .catch(() => setReady(false))
+    fetch()
+    const id = setInterval(fetch, 30000) // re-check every 30s
+    return () => clearInterval(id)
   }, [])
 
   const handleSignOut = async () => {
@@ -27,8 +33,10 @@ export default function Navbar() {
   }
 
   const modelCount = status
-    ? [status.speech_ready, status.drawing_ready, status.tablet_ready].filter(Boolean).length
+    ? [status.speech_ready, status.drawing_ready, status.tablet_ready, status.gait_ready, status.tapping_ready].filter(Boolean).length
     : 0
+
+  const totalModels = 5
 
   return (
     <nav className="fixed top-0 left-0 right-0 z-50 h-16"
@@ -74,7 +82,7 @@ export default function Navbar() {
             </span>
             {ready ? (
               <span className="text-slate-400">
-                {modelCount}/3 models <span className="text-teal-600">online</span>
+                {modelCount}/5 models <span className="text-teal-600">online</span>
               </span>
             ) : (
               <span className="text-slate-400">Connecting…</span>
@@ -84,6 +92,11 @@ export default function Navbar() {
           {/* User Menu */}
           {user && (
             <div className="flex items-center gap-3 pl-3 border-l" style={{ borderColor: 'rgba(255,255,255,0.15)' }}>
+              <NavLink to="/analyze/profile"
+                className="text-xs text-slate-400 hover:text-teal-400 transition-colors"
+                title="Health Profile">
+                ⚙️
+              </NavLink>
               <span className="text-xs text-slate-400">{user.email}</span>
               <button
                 onClick={handleSignOut}

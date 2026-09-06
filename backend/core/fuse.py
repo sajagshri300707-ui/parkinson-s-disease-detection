@@ -4,10 +4,12 @@ from typing import Optional
 
 # Weights reflect each modality's AUC on validation set
 WEIGHTS = {
-    "voice":   0.35,   # AUC 0.904
-    "spiral":  0.20,   # AUC 0.772
-    "wave":    0.20,   # AUC 0.811
-    "tablet":  0.25,   # AUC ~0.95 (LOO)
+    "voice":   0.25,   # AUC 0.904
+    "spiral":  0.15,   # AUC 0.772
+    "wave":    0.15,   # AUC 0.811
+    "tablet":  0.20,   # AUC ~0.95 (LOO)
+    "gait":    0.15,   # AUC ~0.92 (gaitpdb)
+    "tapping": 0.10,   # AUC ~0.90 (mPower-based)
 }
 
 
@@ -16,21 +18,24 @@ def fuse_scores(
     spiral:  Optional[float] = None,
     wave:    Optional[float] = None,
     tablet:  Optional[float] = None,
+    gait:    Optional[float] = None,
+    tapping: Optional[float] = None,
 ) -> dict:
     """
     Weighted average of available modality scores.
     Returns fused risk + per-modality breakdown.
     """
-    scores  = {}
-    if voice  is not None: scores["voice"]  = float(voice)
-    if spiral is not None: scores["spiral"] = float(spiral)
-    if wave   is not None: scores["wave"]   = float(wave)
-    if tablet is not None: scores["tablet"] = float(tablet)
+    scores = {}
+    if voice   is not None: scores["voice"]   = float(voice)
+    if spiral  is not None: scores["spiral"]  = float(spiral)
+    if wave    is not None: scores["wave"]    = float(wave)
+    if tablet  is not None: scores["tablet"]  = float(tablet)
+    if gait    is not None: scores["gait"]    = float(gait)
+    if tapping is not None: scores["tapping"] = float(tapping)
 
     if not scores:
         return {"error": "No modality scores provided"}
 
-    # Renormalise weights to only present modalities
     total_w = sum(WEIGHTS[k] for k in scores)
     fused   = sum(WEIGHTS[k] * v for k, v in scores.items()) / total_w
 

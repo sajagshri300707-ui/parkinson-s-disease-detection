@@ -11,6 +11,9 @@ import VoiceAnalysis from './pages/VoiceAnalysis'
 import DrawingAnalysis from './pages/DrawingAnalysis'
 import DiagnosticReport from './pages/DiagnosticReport'
 import ComprehensiveReport from './pages/ComprehensiveReport'
+import GaitAnalysis from './pages/GaitAnalysis'
+import TappingTest from './pages/TappingTest'
+import Profile from './pages/Profile'
 
 // Layout component for the main dashboard
 function DashboardLayout() {
@@ -59,6 +62,9 @@ export default function App() {
               }>
                 <Route index element={<VoiceAnalysis />} />
                 <Route path="drawing" element={<DrawingAnalysis />} />
+                <Route path="gait" element={<GaitAnalysis />} />
+                <Route path="tapping" element={<TappingTest />} />
+                <Route path="profile" element={<Profile />} />
                 <Route path="report" element={<DiagnosticReport />} />
                 <Route path="master-report" element={<ComprehensiveReport />} />
               </Route>

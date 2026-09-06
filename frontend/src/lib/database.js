@@ -6,33 +6,82 @@ import { supabase } from './supabase'
  */
 
 // ============================================================================
-// USER PROFILE OPERATIONS
+// USER PROFILE OPERATIONS (user_profiles table)
 // ============================================================================
 
 /**
- * Get user profile
+ * Get user demographic profile
  */
+export const getUserProfile = async () => {
+  const { data: { user } } = await supabase.auth.getUser()
+  if (!user) return { data: null, error: { message: 'Not authenticated' } }
+
+  const { data, error } = await supabase
+    .from('user_profiles')
+    .select('*')
+    .eq('id', user.id)
+    .maybeSingle()
+
+  return { data, error }
+}
+
+/**
+ * Save / upsert user demographic profile
+ */
+export const saveUserProfile = async (profile) => {
+  const { data: { user } } = await supabase.auth.getUser()
+  if (!user) return { data: null, error: { message: 'Not authenticated' } }
+
+  const { data, error } = await supabase
+    .from('user_profiles')
+    .upsert({
+      id: user.id,
+      age:              profile.age             ?? null,
+      gender:           profile.gender          ?? null,
+      height_cm:        profile.height_cm       ?? null,
+      dominant_hand:    profile.dominant_hand   ?? null,
+      family_history:   profile.family_history  ?? false,
+      on_pd_medication: profile.on_pd_medication ?? false,
+      profile_complete: true,
+    }, { onConflict: 'id' })
+    .select()
+    .single()
+
+  return { data, error }
+}
+
+/**
+ * Get profile as demographics dict for backend requests
+ */
+export const getProfileAsDemographics = async () => {
+  const { data } = await getUserProfile()
+  if (!data) return null
+  return {
+    age:           data.age,
+    gender:        data.gender,
+    height_cm:     data.height_cm,
+    dominant_hand: data.dominant_hand,
+    family_history:  data.family_history,
+    on_medication:   data.on_pd_medication,
+  }
+}
+
+// ── Legacy profile helpers (keep for backward compat) ─────────────────────
 export const getProfile = async (userId) => {
   const { data, error } = await supabase
     .from('profiles')
     .select('*')
     .eq('id', userId)
-    .single()
-  
+    .maybeSingle()
   return { data, error }
 }
 
-/**
- * Update user profile
- */
 export const updateProfile = async (userId, updates) => {
   const { data, error } = await supabase
     .from('profiles')
-    .update(updates)
-    .eq('id', userId)
+    .upsert({ id: userId, ...updates })
     .select()
     .single()
-  
   return { data, error }
 }
 
